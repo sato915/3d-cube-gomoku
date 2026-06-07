@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Cube Gomoku</title>
+  <style>
+    :root {
+      --bg: #070916;
+      --panel: rgba(13, 18, 38, 0.86);
+      --line: rgba(132, 224, 255, 0.28);
+      --line-strong: rgba(132, 224, 255, 0.62);
+      --text: #f4f8fb;
+      --muted: #9eb1bf;
+      --player: #38e8ff;
+      --bot: #ff557a;
+      --win: #ffd35a;
+      --empty: rgba(255, 255, 255, 0.045);
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.34);
+    }
+
+    body[data-theme="minimal"] {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --line: #d7dee8;
+      --line-strong: #9aa8b8;
+      --text: #17202a;
+      --muted: #617080;
+      --player: #1877a6;
+      --bot: #c64762;
+      --win: #c9911d;
+      --empty: #f8fafc;
+      --shadow: 0 14px 34px rgba(31, 42, 55, 0.1);
+    }
+
+    body[data-theme="paper"] {
+      --bg: #fbf6ed;
+      --panel: rgba(255, 252, 246, 0.92);
+      --line: rgba(68, 86, 102, 0.24);
+      --line-strong: rgba(68, 86, 102, 0.48);
+      --text: #27313a;
+      --muted: #6d766f;
+      --player: #287c74;
+      --bot: #b94b4b;
+      --win: #c88b2c;
+      --empty: rgba(255, 255, 255, 0.62);
+      --shadow: 0 18px 40px rgba(88, 68, 43, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        linear-gradient(135deg, rgba(9, 16, 34, 0.96), rgba(19, 20, 45, 0.95)),
+        repeating-linear-gradient(90deg, rgba(132, 224, 255, 0.045) 0 1px, transparent 1px 56px),
+        repeating-linear-gradient(0deg, rgba(132, 224, 255, 0.035) 0 1px, transparent 1px 56px);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    body[data-theme="minimal"] {
+      background:
+        linear-gradient(135deg, #f6f7f9, #edf1f5),
+        repeating-linear-gradient(90deg, rgba(23, 32, 42, 0.035) 0 1px, transparent 1px 64px),
+        repeating-linear-gradient(0deg, rgba(23, 32, 42, 0.028) 0 1px, transparent 1px 64px);
+    }
+
+    body[data-theme="paper"] {
+      background:
+        linear-gradient(135deg, rgba(251, 246, 237, 0.95), rgba(243, 236, 222, 0.95)),
+        repeating-linear-gradient(90deg, rgba(99, 83, 61, 0.04) 0 1px, transparent 1px 54px);
+    }
+
+    button {
+      min-height: 44px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(132, 224, 255, 0.1);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: rgba(132, 224, 255, 0.16);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.52;
+      transform: none;
+    }
+
+    .app {
+      width: min(1160px, 100%);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 4rem);
+      line-height: 0.98;
+      letter-spacing: 0;
+      text-shadow: 0 0 22px rgba(56, 232, 255, 0.5);
+    }
+
+    body[data-theme="minimal"] h1,
+    body[data-theme="paper"] h1 {
+      text-shadow: none;
+    }
+
+    .tagline {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .score-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(82px, 1fr));
+      gap: 10px;
+      min-width: min(370px, 100%);
+    }
+
+    .score {
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.055);
+      text-align: right;
+    }
+
+    .score span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .score strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--player);
+      font-size: 1.25rem;
+    }
+
+    .board-panel,
+    .side-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow), inset 0 0 24px rgba(56, 232, 255, 0.05);
+      backdrop-filter: blur(10px);
+    }
+
+    body[data-theme="minimal"] .board-panel,
+    body[data-theme="minimal"] .side-panel,
+    body[data-theme="paper"] .board-panel,
+    body[data-theme="paper"] .side-panel {
+      box-shadow: var(--shadow);
+      backdrop-filter: none;
+    }
+
+    .board-panel {
+      padding: 16px;
+    }
+
+    .status-bar {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .status-text {
+      margin: 0;
+      color: var(--text);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .turn-mark {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--player);
+      box-shadow: 0 0 22px var(--player);
+    }
+
+    .turn-mark.bot {
+      background: var(--bot);
+      box-shadow: 0 0 22px var(--bot);
+    }
+
+    .layers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .layer {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .layer h2 {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      letter-spacing: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(var(--board-size), minmax(0, 1fr));
+      gap: clamp(4px, 1vw, 8px);
+      aspect-ratio: 1;
+    }
+
+    .cell {
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      aspect-ratio: 1;
+      border: 1px solid rgba(132, 224, 255, 0.24);
+      border-radius: 8px;
+      background: var(--empty);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.32);
+      display: grid;
+      place-items: center;
+    }
+
+    .cell::before {
+      content: "";
+      width: 54%;
+      height: 54%;
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+
+    .cell.player::before {
+      opacity: 1;
+      transform: scale(1);
+      background: var(--player);
+      box-shadow: 0 0 22px var(--player);
+    }
+
+    .cell.bot::before {
+      opacity: 1;
+      transform: scale(1);
+      background: var(--bot);
+      box-shadow: 0 0 22px var(--bot);
+    }
+
+    body[data-theme="minimal"] .cell.player::before,
+    body[data-theme="paper"] .cell.player::before {
+      border-radius: 50%;
+      background: var(--player);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--player) 22%, transparent);
+    }
+
+    body[data-theme="minimal"] .cell.bot::before,
+    body[data-theme="paper"] .cell.bot::before {
+      border-radius: 22%;
+      background: var(--bot);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--bot) 24%, transparent);
+      transform: scale(0.9) rotate(45deg);
+    }
+
+    .cell.win {
+      border-color: var(--win);
+      background: rgba(255, 211, 90, 0.12);
+      box-shadow: inset 0 0 16px rgba(255, 211, 90, 0.18), 0 0 16px rgba(255, 211, 90, 0.2);
+    }
+
+    .cell.last {
+      outline: 2px solid rgba(255, 255, 255, 0.7);
+      outline-offset: -4px;
+    }
+
+    .side-panel {
+      padding: 16px;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .primary {
+      grid-column: 1 / -1;
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+      box-shadow: 0 0 20px rgba(56, 232, 255, 0.38);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .mode-tab {
+      min-height: 38px;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .mode-tab.active {
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+    }
+
+    .theme-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .theme-tab {
+      min-height: 38px;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+      font-size: 0.86rem;
+    }
+
+    .theme-tab.active {
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+    }
+
+    .size-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .size-tab {
+      min-height: 38px;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .size-tab.active {
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .toggle input {
+      width: 44px;
+      height: 24px;
+      accent-color: var(--player);
+      cursor: pointer;
+    }
+
+    .cube-viewer {
+      position: relative;
+      height: 330px;
+      margin-top: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018)),
+        radial-gradient(circle at 50% 45%, rgba(56, 232, 255, 0.11), transparent 62%);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      perspective: 720px;
+      user-select: none;
+    }
+
+    .result-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 28px rgba(56, 232, 255, 0.16);
+    }
+
+    .result-banner.show {
+      display: block;
+      animation: result-pop 420ms ease both;
+    }
+
+    .result-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.35rem;
+    }
+
+    .result-banner p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .result-banner.win {
+      border-color: var(--player);
+      box-shadow: 0 0 32px color-mix(in srgb, var(--player) 40%, transparent);
+    }
+
+    .result-banner.loss {
+      border-color: var(--bot);
+      box-shadow: 0 0 32px color-mix(in srgb, var(--bot) 42%, transparent);
+    }
+
+    .result-banner.draw {
+      border-color: var(--win);
+      box-shadow: 0 0 28px color-mix(in srgb, var(--win) 34%, transparent);
+    }
+
+    body.result-win .board-panel {
+      animation: panel-win 900ms ease both;
+    }
+
+    body.result-loss .board-panel {
+      animation: panel-loss 900ms ease both;
+    }
+
+    @keyframes result-pop {
+      from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes panel-win {
+      0%, 100% { box-shadow: var(--shadow), 0 0 0 rgba(56, 232, 255, 0); }
+      45% { box-shadow: var(--shadow), 0 0 42px color-mix(in srgb, var(--player) 45%, transparent); }
+    }
+
+    @keyframes panel-loss {
+      0%, 100% { box-shadow: var(--shadow), 0 0 0 rgba(255, 85, 122, 0); }
+      45% { box-shadow: var(--shadow), 0 0 42px color-mix(in srgb, var(--bot) 45%, transparent); }
+    }
+
+    .cube-viewer:active {
+      cursor: grabbing;
+    }
+
+    .cube-floor {
+      position: absolute;
+      left: 50%;
+      top: 61%;
+      width: 210px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(56, 232, 255, 0.13), transparent 66%);
+      transform: translate(-50%, -50%) rotateX(72deg);
+      filter: blur(1px);
+    }
+
+    .cube-scene {
+      --cube-rotate-x: -24deg;
+      --cube-rotate-y: 38deg;
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--cube-rotate-x)) rotateY(var(--cube-rotate-y));
+    }
+
+    .cube-link,
+    .cube-point {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-style: preserve-3d;
+    }
+
+    .cube-link {
+      width: 76px;
+      height: 2px;
+      margin-left: -38px;
+      margin-top: -1px;
+      border-radius: 999px;
+      background: rgba(132, 224, 255, 0.28);
+      box-shadow: 0 0 10px rgba(56, 232, 255, 0.15);
+    }
+
+    .cube-link.x {
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px));
+    }
+
+    .cube-link.y {
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px)) rotateZ(90deg);
+    }
+
+    .cube-link.z {
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px)) rotateY(90deg);
+    }
+
+    .cube-link.win {
+      height: 4px;
+      margin-top: -2px;
+      background: rgba(255, 211, 90, 0.92);
+      box-shadow: 0 0 18px rgba(255, 211, 90, 0.72);
+    }
+
+    .cube-point {
+      width: 26px;
+      height: 26px;
+      margin-left: -13px;
+      margin-top: -13px;
+      border-radius: 50%;
+      border: 1px solid rgba(132, 224, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset -7px -8px 12px rgba(0, 0, 0, 0.28),
+        0 0 10px rgba(132, 224, 255, 0.13);
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px));
+    }
+
+    .cube-point.player {
+      background: var(--player);
+      box-shadow:
+        inset -7px -8px 12px rgba(0, 0, 0, 0.24),
+        0 0 18px var(--player);
+    }
+
+    .cube-point.bot {
+      background: var(--bot);
+      box-shadow:
+        inset -7px -8px 12px rgba(0, 0, 0, 0.24),
+        0 0 18px var(--bot);
+    }
+
+    .cube-point.win {
+      border-color: var(--win);
+      outline: 3px solid rgba(255, 211, 90, 0.72);
+      outline-offset: 3px;
+    }
+
+    .cube-point.last {
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+    }
+
+    .cube-axis {
+      position: absolute;
+      min-width: 34px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: right;
+      text-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px));
+    }
+
+    body[data-theme="minimal"] button,
+    body[data-theme="paper"] button {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.68);
+      box-shadow: none;
+    }
+
+    body[data-theme="minimal"] button:hover,
+    body[data-theme="paper"] button:hover {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    body[data-theme="minimal"] .primary,
+    body[data-theme="minimal"] .mode-tab.active,
+    body[data-theme="minimal"] .theme-tab.active,
+    body[data-theme="minimal"] .size-tab.active,
+    body[data-theme="paper"] .primary,
+    body[data-theme="paper"] .mode-tab.active,
+    body[data-theme="paper"] .theme-tab.active,
+    body[data-theme="paper"] .size-tab.active {
+      color: #ffffff;
+      background: var(--player);
+      border-color: var(--player);
+      box-shadow: none;
+    }
+
+    body[data-theme="minimal"] .score,
+    body[data-theme="minimal"] .status-bar,
+    body[data-theme="minimal"] .layer,
+    body[data-theme="minimal"] .toggle,
+    body[data-theme="minimal"] .mode-tabs,
+    body[data-theme="minimal"] .theme-tabs,
+    body[data-theme="minimal"] .size-tabs,
+    body[data-theme="paper"] .score,
+    body[data-theme="paper"] .status-bar,
+    body[data-theme="paper"] .layer,
+    body[data-theme="paper"] .toggle,
+    body[data-theme="paper"] .mode-tabs,
+    body[data-theme="paper"] .theme-tabs,
+    body[data-theme="paper"] .size-tabs {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.66);
+    }
+
+    body[data-theme="minimal"] .cell,
+    body[data-theme="paper"] .cell {
+      border-color: var(--line);
+      background: var(--empty);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+    }
+
+    body[data-theme="minimal"] .cube-viewer,
+    body[data-theme="paper"] .cube-viewer {
+      border-color: var(--line);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.46)),
+        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--player) 13%, transparent), transparent 62%);
+    }
+
+    body[data-theme="minimal"] .cube-link,
+    body[data-theme="paper"] .cube-link {
+      background: color-mix(in srgb, var(--muted) 54%, transparent);
+      box-shadow: none;
+    }
+
+    body[data-theme="minimal"] .cube-point,
+    body[data-theme="paper"] .cube-point {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: inset -5px -6px 10px rgba(31, 42, 55, 0.12);
+    }
+
+    body[data-theme="minimal"] .cube-point.player,
+    body[data-theme="paper"] .cube-point.player {
+      border-color: color-mix(in srgb, var(--player) 74%, #ffffff);
+      border-radius: 50%;
+      background: var(--player);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--player) 18%, transparent);
+    }
+
+    body[data-theme="minimal"] .cube-point.bot,
+    body[data-theme="paper"] .cube-point.bot {
+      border-color: color-mix(in srgb, var(--bot) 78%, #ffffff);
+      border-radius: 8px;
+      background: var(--bot);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--bot) 20%, transparent);
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px)) rotateZ(45deg);
+    }
+
+    body[data-theme="minimal"] .cube-floor,
+    body[data-theme="paper"] .cube-floor {
+      background: radial-gradient(ellipse, color-mix(in srgb, var(--player) 12%, transparent), transparent 68%);
+    }
+
+    .info {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .info h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .info p,
+    .history {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      color: var(--muted);
+    }
+
+    .legend-chip {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .legend-chip.player {
+      background: var(--player);
+      box-shadow: 0 0 12px var(--player);
+    }
+
+    .legend-chip.bot {
+      background: var(--bot);
+      box-shadow: 0 0 12px var(--bot);
+    }
+
+    body[data-theme="minimal"] .legend-chip.player,
+    body[data-theme="paper"] .legend-chip.player {
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--player) 18%, transparent);
+    }
+
+    body[data-theme="minimal"] .legend-chip.bot,
+    body[data-theme="paper"] .legend-chip.bot {
+      border-radius: 4px;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--bot) 20%, transparent);
+      transform: rotate(45deg);
+    }
+
+    @media (max-width: 880px) {
+      body {
+        padding: 12px;
+        align-items: start;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        display: block;
+      }
+
+      .score-strip {
+        min-width: 0;
+        margin-top: 14px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .layers {
+        grid-template-columns: 1fr;
+      }
+
+      .status-bar {
+        align-items: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>3D Cube Gomoku</h1>
+        <p id="tagline" class="tagline">3×3×3の立方体を3つの断面で操作します。直線に3つそろえると勝利です。</p>
+      </div>
+      <section class="score-strip" aria-label="対戦成績">
+        <div class="score">
+          <span id="playerWinsLabel">あなた</span>
+          <strong id="playerWins">0</strong>
+        </div>
+        <div class="score">
+          <span id="botWinsLabel">Bot</span>
+          <strong id="botWins">0</strong>
+        </div>
+        <div class="score">
+          <span>手数</span>
+          <strong id="moveCount">0</strong>
+        </div>
+      </section>
+    </header>
+
+    <section class="board-panel" aria-label="3層の盤面">
+      <div class="status-bar">
+        <p id="statusText" class="status-text">あなたの番です。空いているマスをタップしてください。</p>
+        <span id="turnMark" class="turn-mark" aria-hidden="true"></span>
+      </div>
+
+      <div id="resultBanner" class="result-banner" aria-live="polite">
+        <strong id="resultTitle"></strong>
+        <p id="resultMessage"></p>
+      </div>
+
+      <div class="layers" id="layers"></div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="control-grid">
+        <button id="newGameButton" class="primary">新しい対局</button>
+        <button id="hintButton">おまかせ一手</button>
+        <button id="botMoveButton">Botを動かす</button>
+      </div>
+
+      <div class="mode-tabs" role="group" aria-label="対戦モード">
+        <button id="botModeButton" class="mode-tab active" type="button">Bot対戦</button>
+        <button id="twoPlayerModeButton" class="mode-tab" type="button">2人対戦</button>
+      </div>
+
+      <div class="size-tabs" role="group" aria-label="盤面サイズ">
+        <button class="size-tab active" type="button" data-size-choice="3">3×3×3</button>
+        <button class="size-tab" type="button" data-size-choice="5">5×5×5</button>
+      </div>
+
+      <div class="theme-tabs" role="group" aria-label="テーマ">
+        <button class="theme-tab active" type="button" data-theme-choice="neon">ネオン</button>
+        <button class="theme-tab" type="button" data-theme-choice="minimal">ミニマル</button>
+        <button class="theme-tab" type="button" data-theme-choice="paper">ペーパー</button>
+      </div>
+
+      <label class="toggle">
+        <span>自動対戦</span>
+        <input id="autoPlayToggle" type="checkbox" />
+      </label>
+
+      <div class="cube-viewer" id="cubeViewer" aria-label="立体盤面">
+        <div class="cube-floor" aria-hidden="true"></div>
+        <div class="cube-scene" id="cubeScene" aria-hidden="true"></div>
+      </div>
+
+      <section class="info">
+        <h3>コマ</h3>
+        <div class="legend-row"><span class="legend-chip player"></span><span id="playerLegendLabel">あなた</span></div>
+        <div class="legend-row"><span class="legend-chip bot"></span><span id="botLegendLabel">Bot</span></div>
+      </section>
+
+      <section class="info">
+        <h3>ルール</h3>
+        <p id="ruleText">1段目から3段目までの3×3断面にコマを置きます。横、縦、奥行き、斜め、空間斜めなど、立方体内の一直線に3つそろえば勝ちです。</p>
+      </section>
+
+      <section class="info">
+        <h3>直近</h3>
+        <p id="historyText" class="history">まだ一手も置かれていません。</p>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const layersElement = document.getElementById("layers");
+    const cubeViewer = document.getElementById("cubeViewer");
+    const cubeScene = document.getElementById("cubeScene");
+    const tagline = document.getElementById("tagline");
+    const statusText = document.getElementById("statusText");
+    const resultBanner = document.getElementById("resultBanner");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultMessage = document.getElementById("resultMessage");
+    const historyText = document.getElementById("historyText");
+    const turnMark = document.getElementById("turnMark");
+    const playerWinsLabel = document.getElementById("playerWinsLabel");
+    const botWinsLabel = document.getElementById("botWinsLabel");
+    const playerLegendLabel = document.getElementById("playerLegendLabel");
+    const botLegendLabel = document.getElementById("botLegendLabel");
+    const playerWinsText = document.getElementById("playerWins");
+    const botWinsText = document.getElementById("botWins");
+    const moveCountText = document.getElementById("moveCount");
+    const autoPlayToggle = document.getElementById("autoPlayToggle");
+    const hintButton = document.getElementById("hintButton");
+    const botMoveButton = document.getElementById("botMoveButton");
+    const botModeButton = document.getElementById("botModeButton");
+    const twoPlayerModeButton = document.getElementById("twoPlayerModeButton");
+    const themeButtons = document.querySelectorAll("[data-theme-choice]");
+    const sizeButtons = document.querySelectorAll("[data-size-choice]");
+    const ruleText = document.getElementById("ruleText");
+
+    const players = {
+      player: { label: "あなた", className: "player" },
+      bot: { label: "Bot", className: "bot" }
+    };
+
+    const themeStorageKey = "cubeGomokuTheme";
+    const sizeStorageKey = "cubeGomokuBoardSize";
+    let boardSize = [3, 5].includes(Number(localStorage.getItem(sizeStorageKey)))
+      ? Number(localStorage.getItem(sizeStorageKey))
+      : 3;
+    let winningLines = buildWinningLines();
+    let board;
+    let currentTurn;
+    let gameOver;
+    let lastMove;
+    let winningLine;
+    let playerWins = 0;
+    let botWins = 0;
+    let autoTimer;
+    let gameMode = "bot";
+    let outcome = null;
+    let hintsLeft = 5;
+    let currentTheme = localStorage.getItem(themeStorageKey) || "neon";
+    let cubeRotation = { x: -24, y: 38 };
+    let cubeDrag = null;
+
+    function buildWinningLines() {
+      const directions = [];
+      const lines = [];
+
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0 && dz === 0) {
+              continue;
+            }
+
+            if (dx > 0 || (dx === 0 && dy > 0) || (dx === 0 && dy === 0 && dz > 0)) {
+              directions.push({ x: dx, y: dy, z: dz });
+            }
+          }
+        }
+      }
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            directions.forEach(direction => {
+              const line = Array.from({ length: boardSize }, (_, index) => ({
+                x: x + direction.x * index,
+                y: y + direction.y * index,
+                z: z + direction.z * index
+              }));
+
+              if (line.every(isInsideCube)) {
+                lines.push(line);
+              }
+            });
+          }
+        }
+      }
+
+      return lines;
+    }
+
+    function isInsideCube(cell) {
+      return cell.x >= 0 && cell.x < boardSize &&
+        cell.y >= 0 && cell.y < boardSize &&
+        cell.z >= 0 && cell.z < boardSize;
+    }
+
+    function createBoard() {
+      return Array.from({ length: boardSize }, () =>
+        Array.from({ length: boardSize }, () => Array.from({ length: boardSize }, () => ""))
+      );
+    }
+
+    function startNewGame() {
+      clearTimeout(autoTimer);
+      document.body.classList.remove("result-win", "result-loss");
+      board = createBoard();
+      currentTurn = "player";
+      gameOver = false;
+      lastMove = null;
+      winningLine = [];
+      outcome = null;
+      hintsLeft = 5;
+      historyText.textContent = "まだ一手も置かれていません。";
+      render();
+      scheduleAutoPlay();
+    }
+
+    function render() {
+      document.documentElement.style.setProperty("--board-size", boardSize);
+      layersElement.innerHTML = "";
+      cubeScene.innerHTML = "";
+      resultBanner.className = "result-banner" + (outcome ? " show " + outcome.type : "");
+      resultTitle.textContent = outcome ? outcome.title : "";
+      resultMessage.textContent = outcome ? outcome.message : "";
+      tagline.textContent = boardSize + "×" + boardSize + "×" + boardSize + "の立方体を" + boardSize + "つの断面で操作します。直線に" + boardSize + "つそろえると勝利です。";
+      ruleText.textContent = "1段目から" + boardSize + "段目までの" + boardSize + "×" + boardSize + "断面にコマを置きます。横、縦、奥行き、斜め、空間斜めなど、立方体内の一直線に" + boardSize + "つそろえば勝ちです。おまかせ一手は1対局につき5回まで使えます。";
+
+      for (let z = 0; z < boardSize; z++) {
+        const layer = document.createElement("section");
+        layer.className = "layer";
+        layer.innerHTML = "<h2>" + (z + 1) + "段目</h2>";
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const cell = document.createElement("button");
+            const owner = board[z][y][x];
+            const position = { x, y, z };
+
+            cell.className = "cell";
+            cell.type = "button";
+            cell.dataset.x = String(x);
+            cell.dataset.y = String(y);
+            cell.dataset.z = String(z);
+            cell.setAttribute("aria-label", (z + 1) + "段目 " + (y + 1) + "行 " + (x + 1) + "列");
+
+            if (owner) {
+              cell.classList.add(players[owner].className);
+            }
+
+            if (lastMove && samePosition(lastMove, position)) {
+              cell.classList.add("last");
+            }
+
+            if (winningLine.some(winningCell => samePosition(winningCell, position))) {
+              cell.classList.add("win");
+            }
+
+            cell.disabled = gameOver || !isHumanTurn() || Boolean(owner);
+            cell.addEventListener("click", () => handleCellClick(position));
+            grid.appendChild(cell);
+          }
+        }
+
+        layer.appendChild(grid);
+        layersElement.appendChild(layer);
+      }
+
+      renderCube();
+      updateStatus();
+      updateControls();
+    }
+
+    function renderCube() {
+      renderCubeLinks();
+      renderCubePoints();
+      renderCubeAxisLabels();
+      updateCubeRotation();
+    }
+
+    function renderCubeLinks() {
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize - 1; x++) {
+            addCubeLinkBetween({ x, y, z }, { x: x + 1, y, z });
+          }
+        }
+      }
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize - 1; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            addCubeLinkBetween({ x, y, z }, { x, y: y + 1, z });
+          }
+        }
+      }
+
+      for (let z = 0; z < boardSize - 1; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            addCubeLinkBetween({ x, y, z }, { x, y, z: z + 1 });
+          }
+        }
+      }
+
+      if (winningLine.length === boardSize) {
+        addCubeLinkBetween(winningLine[0], winningLine[winningLine.length - 1], true);
+      }
+    }
+
+    function addCubeLinkBetween(start, end, isWin = false) {
+      const first = toCubeCoords(start);
+      const last = toCubeCoords(end);
+      const center = {
+        x: (first.x + last.x) / 2,
+        y: (first.y + last.y) / 2,
+        z: (first.z + last.z) / 2
+      };
+      const delta = {
+        x: last.x - first.x,
+        y: last.y - first.y,
+        z: last.z - first.z
+      };
+      const link = document.createElement("span");
+      const length = Math.sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+      const yaw = Math.atan2(delta.z, delta.x) * 180 / Math.PI;
+      const pitch = Math.atan2(delta.y, Math.sqrt(delta.x * delta.x + delta.z * delta.z)) * 180 / Math.PI;
+
+      link.className = "cube-link";
+      link.style.width = length + "px";
+      link.style.marginLeft = -(length / 2) + "px";
+      link.style.transform = "translate3d(" + center.x + "px, " + center.y + "px, " + center.z + "px) rotateY(" + -yaw + "deg) rotateZ(" + pitch + "deg)";
+
+      if (isWin || (winningLine.length && [start, end].every(endpoint =>
+        winningLine.some(winningCell => samePosition(winningCell, endpoint))
+      ))) {
+        link.classList.add("win");
+      }
+
+      cubeScene.appendChild(link);
+    }
+
+    function renderCubePoints() {
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const point = document.createElement("span");
+            const owner = board[z][y][x];
+            const position = { x, y, z };
+
+            point.className = "cube-point";
+            point.title = describePosition(position);
+            const cubePosition = toCubeCoords(position);
+            point.style.setProperty("--x", cubePosition.x);
+            point.style.setProperty("--y", cubePosition.y);
+            point.style.setProperty("--z", cubePosition.z);
+
+            if (owner) {
+              point.classList.add(players[owner].className);
+            }
+            if (lastMove && samePosition(lastMove, position)) {
+              point.classList.add("last");
+            }
+            if (winningLine.some(winningCell => samePosition(winningCell, position))) {
+              point.classList.add("win");
+            }
+            cubeScene.appendChild(point);
+          }
+        }
+      }
+    }
+
+    function renderCubeAxisLabels() {
+      const center = (boardSize - 1) / 2;
+
+      Array.from({ length: boardSize }, (_, index) => ({
+        text: (index + 1) + "段",
+        x: center - 1.1,
+        y: index,
+        z: -0.72
+      })).forEach(label => {
+        const element = document.createElement("span");
+        element.className = "cube-axis";
+        element.textContent = label.text;
+        element.style.setProperty("--x", toCubePosition(label.x));
+        element.style.setProperty("--y", toCubePosition(label.y));
+        element.style.setProperty("--z", toCubePosition(label.z));
+        cubeScene.appendChild(element);
+      });
+    }
+
+    function toCubeCoords(position) {
+      return {
+        x: toCubePosition(position.x),
+        y: toCubePosition(position.z),
+        z: toCubePosition(position.y)
+      };
+    }
+
+    function toCubePosition(value, invert = false) {
+      const spacing = boardSize === 5 ? 38 : 76;
+      const center = (boardSize - 1) / 2;
+      const offset = (value - center) * spacing;
+      return invert ? -offset : offset;
+    }
+
+    function updateStatus() {
+      const totalCells = boardSize * boardSize * boardSize;
+      moveCountText.textContent = String(getAvailableMoves().length === 0 ? totalCells : totalCells - getAvailableMoves().length);
+      playerWinsText.textContent = String(playerWins);
+      botWinsText.textContent = String(botWins);
+      playerWinsLabel.textContent = getPlayerLabel("player");
+      botWinsLabel.textContent = getPlayerLabel("bot");
+      playerLegendLabel.textContent = getPlayerLabel("player");
+      botLegendLabel.textContent = getPlayerLabel("bot");
+      turnMark.classList.toggle("bot", currentTurn === "bot");
+
+      if (gameOver) {
+        turnMark.classList.toggle("bot", false);
+        return;
+      }
+
+      if (gameMode === "bot" && currentTurn === "bot") {
+        statusText.textContent = "Botが考えています。";
+      } else {
+        statusText.textContent = getPlayerLabel(currentTurn) + "の番です。空いているマスをタップしてください。";
+      }
+    }
+
+    function updateControls() {
+      const isPlayable = !gameOver && isHumanTurn();
+      hintButton.textContent = "おまかせ一手 残り" + hintsLeft + "回";
+      hintButton.disabled = !isPlayable || hintsLeft <= 0;
+      botMoveButton.disabled = gameOver || gameMode !== "bot" || currentTurn !== "bot";
+      autoPlayToggle.disabled = gameMode !== "bot";
+      botModeButton.classList.toggle("active", gameMode === "bot");
+      twoPlayerModeButton.classList.toggle("active", gameMode === "twoPlayer");
+      themeButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.themeChoice === currentTheme);
+      });
+      sizeButtons.forEach(button => {
+        button.classList.toggle("active", Number(button.dataset.sizeChoice) === boardSize);
+      });
+    }
+
+    function handleCellClick(position) {
+      if (!isHumanTurn()) {
+        return;
+      }
+
+      placeMove(position, currentTurn);
+    }
+
+    function isHumanTurn() {
+      return gameMode === "twoPlayer" || currentTurn === "player";
+    }
+
+    function placeMove(position, owner) {
+      if (gameOver || board[position.z][position.y][position.x] || owner !== currentTurn) {
+        return false;
+      }
+
+      board[position.z][position.y][position.x] = owner;
+      lastMove = position;
+      historyText.textContent = getPlayerLabel(owner) + "が " + describePosition(position) + " に置きました。";
+
+      const result = getWinner();
+      if (result) {
+        finishGame(result.owner, result.line);
+        return true;
+      }
+
+      if (getAvailableMoves().length === 0) {
+        finishDraw();
+        return true;
+      }
+
+      currentTurn = owner === "player" ? "bot" : "player";
+      render();
+
+      if (gameMode === "bot" && currentTurn === "bot") {
+        clearTimeout(autoTimer);
+        autoTimer = setTimeout(makeBotMove, 420);
+      } else {
+        scheduleAutoPlay();
+      }
+
+      return true;
+    }
+
+    function makeBotMove() {
+      if (gameOver || currentTurn !== "bot") {
+        return;
+      }
+
+      const move = chooseBestMove("bot");
+      if (move) {
+        placeMove(move, "bot");
+      }
+    }
+
+    function makePlayerHintMove() {
+      if (gameOver || currentTurn !== "player" || hintsLeft <= 0) {
+        if (!gameOver && currentTurn === "player" && hintsLeft <= 0) {
+          historyText.textContent = "おまかせ一手はこの対局では使い切りました。";
+          updateControls();
+        }
+        return;
+      }
+
+      const move = chooseBestMove(currentTurn);
+      if (move) {
+        hintsLeft--;
+        placeMove(move, currentTurn);
+        if (!gameOver) {
+          historyText.textContent += " おまかせ一手の残りは" + hintsLeft + "回です。";
+        }
+      }
+    }
+
+    function chooseBestMove(owner) {
+      const opponent = owner === "player" ? "bot" : "player";
+      const moves = getAvailableMoves();
+
+      return findImmediateMove(owner, moves) ||
+        findImmediateMove(opponent, moves) ||
+        moves
+          .map(move => ({ move, score: scoreMove(move, owner) }))
+          .sort((a, b) => b.score - a.score || Math.random() - 0.5)[0]?.move;
+    }
+
+    function findImmediateMove(owner, moves) {
+      return moves.find(move => {
+        board[move.z][move.y][move.x] = owner;
+        const hasWin = Boolean(getWinner());
+        board[move.z][move.y][move.x] = "";
+        return hasWin;
+      });
+    }
+
+    function scoreMove(move, owner) {
+      const opponent = owner === "player" ? "bot" : "player";
+      const center = (boardSize - 1) / 2;
+      const centerDistance = Math.abs(move.x - center) + Math.abs(move.y - center) + Math.abs(move.z - center);
+      let score = 8 - centerDistance * 2;
+
+      winningLines.forEach(line => {
+        if (!line.some(cell => samePosition(cell, move))) {
+          return;
+        }
+
+        const owners = line.map(cell => board[cell.z][cell.y][cell.x]);
+        const ownCount = owners.filter(value => value === owner).length;
+        const opponentCount = owners.filter(value => value === opponent).length;
+
+        if (opponentCount === 0) {
+          score += ownCount * ownCount * 5 + 2;
+        }
+
+        if (ownCount === 0) {
+          score += opponentCount * opponentCount * 4;
+        }
+      });
+
+      return score;
+    }
+
+    function getWinner() {
+      for (const line of winningLines) {
+        const first = board[line[0].z][line[0].y][line[0].x];
+        if (!first) {
+          continue;
+        }
+
+        if (line.every(cell => board[cell.z][cell.y][cell.x] === first)) {
+          return { owner: first, line };
+        }
+      }
+
+      return null;
+    }
+
+    function getAvailableMoves() {
+      const moves = [];
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            if (!board[z][y][x]) {
+              moves.push({ x, y, z });
+            }
+          }
+        }
+      }
+
+      return moves;
+    }
+
+    function finishGame(owner, line) {
+      gameOver = true;
+      winningLine = line;
+
+      if (owner === "player") {
+        playerWins++;
+      } else {
+        botWins++;
+      }
+
+      const isPlayerVictory = owner === "player";
+      const isBotLoss = gameMode === "bot" && owner === "bot";
+      const outcomeType = isBotLoss ? "loss" : "win";
+      const title = isBotLoss ? "敗北" : (isPlayerVictory ? "勝利" : getPlayerLabel(owner) + "の勝利");
+      const message = getPlayerLabel(owner) + "が" + boardSize + "つを一直線にそろえました。";
+
+      outcome = { type: outcomeType, title, message };
+      document.body.classList.remove("result-win", "result-loss");
+      document.body.classList.add(outcomeType === "loss" ? "result-loss" : "result-win");
+      statusText.textContent = title + "。" + message;
+      historyText.textContent = getPlayerLabel(owner) + "が " + describePosition(lastMove) + " で勝利しました。";
+      render();
+    }
+
+    function finishDraw() {
+      gameOver = true;
+      outcome = {
+        type: "draw",
+        title: "引き分け",
+        message: "全てのマスが埋まりました。新しい対局で再戦できます。"
+      };
+      document.body.classList.remove("result-win", "result-loss");
+      statusText.textContent = "引き分けです。全てのマスが埋まりました。";
+      historyText.textContent = "引き分けです。新しい対局で再戦できます。";
+      render();
+    }
+
+    function scheduleAutoPlay() {
+      clearTimeout(autoTimer);
+
+      if (autoPlayToggle.checked && gameMode === "bot" && !gameOver) {
+        autoTimer = setTimeout(() => {
+          if (currentTurn === "player") {
+            makePlayerHintMove();
+          } else {
+            makeBotMove();
+          }
+        }, 520);
+      }
+    }
+
+    function describePosition(position) {
+      return (position.z + 1) + "段目・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
+    }
+
+    function getPlayerLabel(owner) {
+      if (gameMode === "twoPlayer") {
+        return owner === "player" ? "先手" : "後手";
+      }
+
+      return players[owner].label;
+    }
+
+    function setGameMode(mode) {
+      if (gameMode === mode) {
+        return;
+      }
+
+      gameMode = mode;
+      autoPlayToggle.checked = false;
+      playerWins = 0;
+      botWins = 0;
+      startNewGame();
+    }
+
+    function setTheme(theme) {
+      currentTheme = theme;
+      document.body.dataset.theme = theme;
+      localStorage.setItem(themeStorageKey, theme);
+      updateControls();
+    }
+
+    function setBoardSize(size) {
+      if (boardSize === size) {
+        return;
+      }
+
+      boardSize = size;
+      winningLines = buildWinningLines();
+      localStorage.setItem(sizeStorageKey, String(boardSize));
+      playerWins = 0;
+      botWins = 0;
+      startNewGame();
+    }
+
+    function samePosition(a, b) {
+      return a.x === b.x && a.y === b.y && a.z === b.z;
+    }
+
+    function updateCubeRotation() {
+      cubeScene.style.setProperty("--cube-rotate-x", cubeRotation.x + "deg");
+      cubeScene.style.setProperty("--cube-rotate-y", cubeRotation.y + "deg");
+    }
+
+    function startCubeDrag(event) {
+      cubeDrag = {
+        x: event.clientX,
+        y: event.clientY,
+        rotationX: cubeRotation.x,
+        rotationY: cubeRotation.y
+      };
+      cubeViewer.setPointerCapture(event.pointerId);
+    }
+
+    function moveCubeDrag(event) {
+      if (!cubeDrag) {
+        return;
+      }
+
+      const deltaX = event.clientX - cubeDrag.x;
+      const deltaY = event.clientY - cubeDrag.y;
+
+      cubeRotation = {
+        x: Math.max(-78, Math.min(48, cubeDrag.rotationX - deltaY * 0.45)),
+        y: cubeDrag.rotationY + deltaX * 0.55
+      };
+      updateCubeRotation();
+    }
+
+    function endCubeDrag() {
+      cubeDrag = null;
+    }
+
+    document.getElementById("newGameButton").addEventListener("click", startNewGame);
+    hintButton.addEventListener("click", makePlayerHintMove);
+    botMoveButton.addEventListener("click", makeBotMove);
+    autoPlayToggle.addEventListener("change", scheduleAutoPlay);
+    botModeButton.addEventListener("click", () => setGameMode("bot"));
+    twoPlayerModeButton.addEventListener("click", () => setGameMode("twoPlayer"));
+    themeButtons.forEach(button => {
+      button.addEventListener("click", () => setTheme(button.dataset.themeChoice));
+    });
+    sizeButtons.forEach(button => {
+      button.addEventListener("click", () => setBoardSize(Number(button.dataset.sizeChoice)));
+    });
+    cubeViewer.addEventListener("pointerdown", startCubeDrag);
+    cubeViewer.addEventListener("pointermove", moveCubeDrag);
+    cubeViewer.addEventListener("pointerup", endCubeDrag);
+    cubeViewer.addEventListener("pointercancel", endCubeDrag);
+
+    setTheme(currentTheme);
+    startNewGame();
+  </script>
+</body>
+</html>
