@@ -1303,8 +1303,8 @@
     }
 
     function makePlayerHintMove() {
-      if (gameOver || currentTurn !== "player" || hintsLeft <= 0) {
-        if (!gameOver && currentTurn === "player" && hintsLeft <= 0) {
+      if (gameOver || !isHumanTurn() || hintsLeft <= 0) {
+        if (!gameOver && isHumanTurn() && hintsLeft <= 0) {
           historyText.textContent = "おまかせ一手はこの対局では使い切りました。";
           updateControls();
         }
@@ -1412,7 +1412,9 @@
       const isPlayerVictory = owner === "player";
       const isBotLoss = gameMode === "bot" && owner === "bot";
       const outcomeType = isBotLoss ? "loss" : "win";
-      const title = isBotLoss ? "敗北" : (isPlayerVictory ? "勝利" : getPlayerLabel(owner) + "の勝利");
+      const title = gameMode === "twoPlayer"
+        ? getPlayerLabel(owner) + "の勝利"
+        : (isBotLoss ? "敗北" : (isPlayerVictory ? "勝利" : getPlayerLabel(owner) + "の勝利"));
       const message = getPlayerLabel(owner) + "が" + boardSize + "つを一直線にそろえました。";
 
       outcome = { type: outcomeType, title, message };
