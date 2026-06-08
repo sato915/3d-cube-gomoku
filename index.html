@@ -945,7 +945,7 @@
     let autoTimer;
     let gameMode = "bot";
     let outcome = null;
-    let hintsLeft = 5;
+    let hintsLeft = { player: 5, bot: 5 };
     let currentTheme = localStorage.getItem(themeStorageKey) || "neon";
     let cubeRotation = { x: -24, y: 38 };
     let cubeDrag = null;
@@ -1010,7 +1010,7 @@
       lastMove = null;
       winningLine = [];
       outcome = null;
-      hintsLeft = 5;
+      hintsLeft = { player: 5, bot: 5 };
       historyText.textContent = "まだ一手も置かれていません。";
       render();
       scheduleAutoPlay();
@@ -1024,7 +1024,7 @@
       resultTitle.textContent = outcome ? outcome.title : "";
       resultMessage.textContent = outcome ? outcome.message : "";
       tagline.textContent = boardSize + "×" + boardSize + "×" + boardSize + "の立方体を" + boardSize + "つの断面で操作します。直線に" + boardSize + "つそろえると勝利です。";
-      ruleText.textContent = "1段目から" + boardSize + "段目までの" + boardSize + "×" + boardSize + "断面にコマを置きます。横、縦、奥行き、斜め、空間斜めなど、立方体内の一直線に" + boardSize + "つそろえば勝ちです。おまかせ一手は1対局につき5回まで使えます。";
+      ruleText.textContent = "1段目から" + boardSize + "段目までの" + boardSize + "×" + boardSize + "断面にコマを置きます。横、縦、奥行き、斜め、空間斜めなど、立方体内の一直線に" + boardSize + "つそろえば勝ちです。おまかせ一手はBot対戦ではあなたが5回まで、2人対戦では先手と後手がそれぞれ5回まで使えます。";
 
       for (let z = 0; z < boardSize; z++) {
         const layer = document.createElement("section");
@@ -1174,13 +1174,15 @@
     }
 
     function renderCubeAxisLabels() {
-      const center = (boardSize - 1) / 2;
+      const labelAnchor = boardSize === 5
+        ? { x: -0.9, z: -0.72 }
+        : { x: -0.25, z: -0.72 };
 
       Array.from({ length: boardSize }, (_, index) => ({
         text: (index + 1) + "段",
-        x: center - 1.1,
+        x: labelAnchor.x,
         y: index,
-        z: -0.72
+        z: labelAnchor.z
       })).forEach(label => {
         const element = document.createElement("span");
         element.className = "cube-axis";
@@ -1232,8 +1234,9 @@
 
     function updateControls() {
       const isPlayable = !gameOver && isHumanTurn();
-      hintButton.textContent = "おまかせ一手 残り" + hintsLeft + "回";
-      hintButton.disabled = !isPlayable || hintsLeft <= 0;
+      const currentHintsLeft = getHintsLeftForCurrentTurn();
+      hintButton.textContent = "おまかせ一手 残り" + currentHintsLeft + "回";
+      hintButton.disabled = !isPlayable || currentHintsLeft <= 0;
       botMoveButton.disabled = gameOver || gameMode !== "bot" || currentTurn !== "bot";
       autoPlayToggle.disabled = gameMode !== "bot";
       botModeButton.classList.toggle("active", gameMode === "bot");
@@ -1303,20 +1306,22 @@
     }
 
     function makePlayerHintMove() {
-      if (gameOver || !isHumanTurn() || hintsLeft <= 0) {
-        if (!gameOver && isHumanTurn() && hintsLeft <= 0) {
-          historyText.textContent = "おまかせ一手はこの対局では使い切りました。";
+      const owner = currentTurn;
+
+      if (gameOver || !isHumanTurn() || getHintsLeft(owner) <= 0) {
+        if (!gameOver && isHumanTurn() && getHintsLeft(owner) <= 0) {
+          historyText.textContent = getPlayerLabel(owner) + "のおまかせ一手はこの対局では使い切りました。";
           updateControls();
         }
         return;
       }
 
-      const move = chooseBestMove(currentTurn);
+      const move = chooseBestMove(owner);
       if (move) {
-        hintsLeft--;
-        placeMove(move, currentTurn);
+        hintsLeft[owner]--;
+        placeMove(move, owner);
         if (!gameOver) {
-          historyText.textContent += " おまかせ一手の残りは" + hintsLeft + "回です。";
+          historyText.textContent += " " + getPlayerLabel(owner) + "のおまかせ一手の残りは" + getHintsLeft(owner) + "回です。";
         }
       }
     }
@@ -1462,6 +1467,18 @@
       }
 
       return players[owner].label;
+    }
+
+    function getHintsLeft(owner) {
+      return hintsLeft[owner] ?? 0;
+    }
+
+    function getHintsLeftForCurrentTurn() {
+      if (!isHumanTurn()) {
+        return getHintsLeft("player");
+      }
+
+      return getHintsLeft(currentTurn);
     }
 
     function setGameMode(mode) {
