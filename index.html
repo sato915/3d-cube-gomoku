@@ -466,6 +466,38 @@
       line-height: 1.45;
     }
 
+    .probability-panel {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .result-banner.show .probability-panel {
+      display: block;
+    }
+
+    .probability-panel h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+
+    .probability-chart {
+      width: 100%;
+      height: 180px;
+      display: block;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    .probability-summary {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
     .result-banner.win {
       border-color: var(--player);
       box-shadow: 0 0 32px color-mix(in srgb, var(--player) 40%, transparent);
@@ -529,6 +561,8 @@
     .cube-scene {
       --cube-rotate-x: -24deg;
       --cube-rotate-y: 38deg;
+      --cube-rotate-x-inverse: 24deg;
+      --cube-rotate-y-inverse: -38deg;
       position: absolute;
       left: 50%;
       top: 52%;
@@ -623,7 +657,7 @@
       font-size: 0.72rem;
       font-weight: 700;
       text-align: right;
-      text-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+      text-shadow: none;
       transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px));
     }
 
@@ -719,6 +753,66 @@
     body[data-theme="minimal"] .cube-floor,
     body[data-theme="paper"] .cube-floor {
       background: radial-gradient(ellipse, color-mix(in srgb, var(--player) 12%, transparent), transparent 68%);
+    }
+
+    body[data-theme="minimal"] .probability-chart,
+    body[data-theme="paper"] .probability-chart {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    .cube-point {
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.16) 18%, rgba(255, 255, 255, 0.05) 40%, rgba(6, 10, 18, 0.2) 72%),
+        rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset -8px -9px 12px rgba(0, 0, 0, 0.34),
+        inset 5px 5px 8px rgba(255, 255, 255, 0.16),
+        0 10px 16px rgba(0, 0, 0, 0.24),
+        0 0 12px rgba(132, 224, 255, 0.16);
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px))
+        rotateY(var(--cube-rotate-y-inverse))
+        rotateX(var(--cube-rotate-x-inverse));
+    }
+
+    .cube-point.player {
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.95), color-mix(in srgb, var(--player) 52%, #ffffff) 18%, var(--player) 54%, color-mix(in srgb, var(--player) 56%, #000000) 100%);
+      box-shadow:
+        inset -8px -10px 14px rgba(0, 0, 0, 0.28),
+        inset 5px 5px 8px rgba(255, 255, 255, 0.28),
+        0 12px 18px rgba(0, 0, 0, 0.28),
+        0 0 22px color-mix(in srgb, var(--player) 72%, transparent);
+    }
+
+    .cube-point.bot,
+    body[data-theme="minimal"] .cube-point.bot,
+    body[data-theme="paper"] .cube-point.bot {
+      border-radius: 7px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.5), transparent 30%),
+        linear-gradient(145deg, color-mix(in srgb, var(--bot) 82%, #ffffff), var(--bot) 48%, color-mix(in srgb, var(--bot) 66%, #000000));
+      box-shadow:
+        inset -8px -9px 10px rgba(0, 0, 0, 0.28),
+        inset 5px 5px 7px rgba(255, 255, 255, 0.24),
+        0 12px 18px rgba(0, 0, 0, 0.3),
+        0 0 18px color-mix(in srgb, var(--bot) 54%, transparent);
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px))
+        rotateY(var(--cube-rotate-y-inverse))
+        rotateX(var(--cube-rotate-x-inverse))
+        rotateZ(45deg);
+    }
+
+    .cube-point.bot::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 4px;
+      border-top: 2px solid rgba(255, 255, 255, 0.32);
+      border-left: 2px solid rgba(255, 255, 255, 0.18);
+      border-right: 2px solid rgba(0, 0, 0, 0.16);
+      border-bottom: 2px solid rgba(0, 0, 0, 0.18);
+      pointer-events: none;
     }
 
     .info {
@@ -841,6 +935,11 @@
       <div id="resultBanner" class="result-banner" aria-live="polite">
         <strong id="resultTitle"></strong>
         <p id="resultMessage"></p>
+        <div class="probability-panel">
+          <h3 id="probabilityTitle">勝利確率の推移</h3>
+          <canvas id="probabilityChart" class="probability-chart" width="640" height="220"></canvas>
+          <div id="probabilitySummary" class="probability-summary"></div>
+        </div>
       </div>
 
       <div class="layers" id="layers"></div>
@@ -906,6 +1005,9 @@
     const resultBanner = document.getElementById("resultBanner");
     const resultTitle = document.getElementById("resultTitle");
     const resultMessage = document.getElementById("resultMessage");
+    const probabilityTitle = document.getElementById("probabilityTitle");
+    const probabilityChart = document.getElementById("probabilityChart");
+    const probabilitySummary = document.getElementById("probabilitySummary");
     const historyText = document.getElementById("historyText");
     const turnMark = document.getElementById("turnMark");
     const playerWinsLabel = document.getElementById("playerWinsLabel");
@@ -946,6 +1048,7 @@
     let gameMode = "bot";
     let outcome = null;
     let hintsLeft = { player: 5, bot: 5 };
+    let probabilityHistory = [];
     let currentTheme = localStorage.getItem(themeStorageKey) || "neon";
     let cubeRotation = { x: -24, y: 38 };
     let cubeDrag = null;
@@ -1011,6 +1114,7 @@
       winningLine = [];
       outcome = null;
       hintsLeft = { player: 5, bot: 5 };
+      probabilityHistory = [{ move: 0, probability: 50 }];
       historyText.textContent = "まだ一手も置かれていません。";
       render();
       scheduleAutoPlay();
@@ -1072,6 +1176,9 @@
       renderCube();
       updateStatus();
       updateControls();
+      if (outcome) {
+        requestAnimationFrame(drawProbabilityChart);
+      }
     }
 
     function renderCube() {
@@ -1272,15 +1379,18 @@
 
       const result = getWinner();
       if (result) {
+        recordProbability(result.owner);
         finishGame(result.owner, result.line);
         return true;
       }
 
       if (getAvailableMoves().length === 0) {
+        recordProbability(null, true);
         finishDraw();
         return true;
       }
 
+      recordProbability();
       currentTurn = owner === "player" ? "bot" : "player";
       render();
 
@@ -1373,6 +1483,60 @@
       return score;
     }
 
+    function recordProbability(finalWinner = null, isDraw = false) {
+      const probability = finalWinner
+        ? (finalWinner === "player" ? 100 : 0)
+        : (isDraw ? 50 : estimatePlayerWinProbability());
+
+      probabilityHistory.push({
+        move: getMoveCount(),
+        probability: Math.round(probability)
+      });
+    }
+
+    function estimatePlayerWinProbability() {
+      const playerScore = scoreBoardFor("player");
+      const botScore = scoreBoardFor("bot");
+      const scale = boardSize === 5 ? 180 : 54;
+      const probability = 50 + Math.tanh((playerScore - botScore) / scale) * 45;
+
+      return Math.max(2, Math.min(98, probability));
+    }
+
+    function scoreBoardFor(owner) {
+      const opponent = owner === "player" ? "bot" : "player";
+      const center = (boardSize - 1) / 2;
+      let score = 0;
+
+      winningLines.forEach(line => {
+        const owners = line.map(cell => board[cell.z][cell.y][cell.x]);
+        const ownCount = owners.filter(value => value === owner).length;
+        const opponentCount = owners.filter(value => value === opponent).length;
+        const emptyCount = owners.filter(value => !value).length;
+
+        if (ownCount > 0 && opponentCount === 0) {
+          score += Math.pow(ownCount, 3) * 9 + emptyCount;
+        }
+      });
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            if (board[z][y][x] === owner) {
+              const distance = Math.abs(x - center) + Math.abs(y - center) + Math.abs(z - center);
+              score += Math.max(0, boardSize - distance);
+            }
+          }
+        }
+      }
+
+      return score;
+    }
+
+    function getMoveCount() {
+      return boardSize * boardSize * boardSize - getAvailableMoves().length;
+    }
+
     function getWinner() {
       for (const line of winningLines) {
         const first = board[line[0].z][line[0].y][line[0].x];
@@ -1443,6 +1607,95 @@
       render();
     }
 
+    function drawProbabilityChart() {
+      const ctx = probabilityChart.getContext("2d");
+      const ratio = window.devicePixelRatio || 1;
+      const width = probabilityChart.clientWidth || 640;
+      const height = probabilityChart.clientHeight || 180;
+      const padding = { top: 18, right: 18, bottom: 30, left: 44 };
+      const chartWidth = width - padding.left - padding.right;
+      const chartHeight = height - padding.top - padding.bottom;
+      const maxMove = Math.max(1, probabilityHistory[probabilityHistory.length - 1]?.move || 1);
+      const playerLabel = getPlayerLabel("player");
+      const opponentLabel = getPlayerLabel("bot");
+
+      probabilityChart.width = Math.floor(width * ratio);
+      probabilityChart.height = Math.floor(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = "12px Arial, Helvetica, sans-serif";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.fillStyle = getCssColor("--muted");
+      ctx.strokeStyle = "rgba(150, 165, 180, 0.28)";
+      ctx.lineWidth = 1;
+
+      [0, 25, 50, 75, 100].forEach(value => {
+        const y = padding.top + (100 - value) / 100 * chartHeight;
+        ctx.beginPath();
+        ctx.moveTo(padding.left, y);
+        ctx.lineTo(width - padding.right, y);
+        ctx.stroke();
+        ctx.fillText(value + "%", 8, y + 4);
+      });
+
+      ctx.strokeStyle = getCssColor("--line-strong");
+      ctx.beginPath();
+      ctx.moveTo(padding.left, padding.top);
+      ctx.lineTo(padding.left, height - padding.bottom);
+      ctx.lineTo(width - padding.right, height - padding.bottom);
+      ctx.stroke();
+
+      ctx.strokeStyle = getCssColor("--player");
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      probabilityHistory.forEach((point, index) => {
+        const x = padding.left + point.move / maxMove * chartWidth;
+        const y = padding.top + (100 - point.probability) / 100 * chartHeight;
+
+        if (index === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      });
+      ctx.stroke();
+
+      probabilityHistory.forEach(point => {
+        const x = padding.left + point.move / maxMove * chartWidth;
+        const y = padding.top + (100 - point.probability) / 100 * chartHeight;
+
+        ctx.fillStyle = point.probability >= 50 ? getCssColor("--player") : getCssColor("--bot");
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = getCssColor("--muted");
+      ctx.fillText("手数", width - padding.right - 26, height - 8);
+      ctx.fillText(playerLabel + "側", padding.left + 4, padding.top - 6);
+      ctx.fillText(opponentLabel + "側", padding.left + 4, height - padding.bottom + 18);
+
+      const finalProbability = probabilityHistory[probabilityHistory.length - 1]?.probability ?? 50;
+      const peak = probabilityHistory.reduce((best, point) => point.probability > best.probability ? point : best, probabilityHistory[0]);
+      const valley = probabilityHistory.reduce((best, point) => point.probability < best.probability ? point : best, probabilityHistory[0]);
+      const finalLeader = finalProbability > 55
+        ? playerLabel
+        : (finalProbability < 45 ? opponentLabel : "互角");
+      const finalJudgement = finalLeader === "互角" ? "ほぼ互角" : finalLeader + "優勢";
+
+      probabilityTitle.textContent = playerLabel + "側の勝利確率推移";
+      probabilitySummary.textContent =
+        "最終推定: " + finalProbability + "%。最も" + playerLabel + "が有利だったのは" + peak.move +
+        "手目の" + peak.probability + "%、" + opponentLabel + "が有利だったのは" + valley.move +
+        "手目の" + (100 - valley.probability) + "%です。判定: " + finalJudgement + "。";
+    }
+
+    function getCssColor(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
     function scheduleAutoPlay() {
       clearTimeout(autoTimer);
 
@@ -1498,6 +1751,9 @@
       document.body.dataset.theme = theme;
       localStorage.setItem(themeStorageKey, theme);
       updateControls();
+      if (outcome) {
+        requestAnimationFrame(drawProbabilityChart);
+      }
     }
 
     function setBoardSize(size) {
@@ -1520,6 +1776,8 @@
     function updateCubeRotation() {
       cubeScene.style.setProperty("--cube-rotate-x", cubeRotation.x + "deg");
       cubeScene.style.setProperty("--cube-rotate-y", cubeRotation.y + "deg");
+      cubeScene.style.setProperty("--cube-rotate-x-inverse", -cubeRotation.x + "deg");
+      cubeScene.style.setProperty("--cube-rotate-y-inverse", -cubeRotation.y + "deg");
     }
 
     function startCubeDrag(event) {
