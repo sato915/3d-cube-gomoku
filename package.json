@@ -1,0 +1,19 @@
+{
+  "name": "cube-games",
+  "version": "1.0.0",
+  "description": "3D cube games packaged as a PWA and iOS app.",
+  "private": true,
+  "scripts": {
+    "prepare:ios": "mkdir -p www && cp index.html manifest.json service-worker.js icon-180.svg icon-192.svg icon-512.svg www/",
+    "cap:sync": "pnpm run prepare:ios && cap sync ios",
+    "cap:open": "cap open ios",
+    "xcode:open": "open ios/App/App.xcworkspace"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/ios": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}

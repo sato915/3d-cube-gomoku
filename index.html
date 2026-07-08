@@ -2,7 +2,14 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070916" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="立体ゲーム" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-180.svg" />
+  <link rel="icon" href="icon-192.svg" />
   <title>3D Cube Gomoku</title>
   <style>
     :root {
@@ -62,7 +69,7 @@
         repeating-linear-gradient(0deg, rgba(132, 224, 255, 0.035) 0 1px, transparent 1px 56px);
       display: grid;
       place-items: center;
-      padding: 18px;
+      padding: calc(18px + env(safe-area-inset-top)) 18px 18px;
     }
 
     body[data-theme="minimal"] {
@@ -312,6 +319,103 @@
       outline-offset: -4px;
     }
 
+    .cell.revealed {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .cell.revealed::before,
+    .cell.flagged::before,
+    .cell.mine::before {
+      display: none;
+    }
+
+    .cell.flagged {
+      border-color: var(--win);
+      background: rgba(255, 211, 90, 0.16);
+      color: var(--win);
+    }
+
+    .cell.mine {
+      border-color: var(--bot);
+      background: rgba(255, 85, 122, 0.22);
+      color: var(--bot);
+    }
+
+    .cell.hidden-cell {
+      opacity: 0.2;
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .cell.visible-zone {
+      background: rgba(103, 255, 139, 0.1);
+      border-color: rgba(103, 255, 139, 0.28);
+    }
+
+    .cell.obstacle {
+      background: rgba(120, 130, 145, 0.28);
+      border-color: rgba(170, 180, 195, 0.38);
+      color: var(--muted);
+    }
+
+    .cell.elevator {
+      background: rgba(255, 211, 90, 0.13);
+      border-color: rgba(255, 211, 90, 0.48);
+      color: var(--win);
+    }
+
+    .cell.seeker {
+      border-color: var(--player);
+      color: var(--player);
+      box-shadow: inset 0 0 16px color-mix(in srgb, var(--player) 20%, transparent), 0 0 14px color-mix(in srgb, var(--player) 22%, transparent);
+    }
+
+    .cell.hider {
+      border-color: var(--bot);
+      color: var(--bot);
+      box-shadow: inset 0 0 16px color-mix(in srgb, var(--bot) 18%, transparent), 0 0 14px color-mix(in srgb, var(--bot) 18%, transparent);
+    }
+
+    .cell.hideout-current::after {
+      content: "";
+      width: 52%;
+      height: 52%;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 18px currentColor;
+    }
+
+    .cell.hideout-target {
+      outline: 2px dashed var(--win);
+      outline-offset: -6px;
+    }
+
+    .hideout-pass {
+      display: grid;
+      gap: 12px;
+      place-items: center;
+      min-height: 420px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(4, 8, 14, 0.86);
+      text-align: center;
+    }
+
+    .hideout-pass strong {
+      font-size: clamp(1.2rem, 3vw, 2rem);
+    }
+
+    .hideout-pass span {
+      color: var(--muted);
+    }
+
+    .cell-number {
+      font-size: clamp(0.72rem, 2vw, 1.05rem);
+      line-height: 1;
+    }
+
     .side-panel {
       padding: 16px;
     }
@@ -349,6 +453,30 @@
     }
 
     .mode-tab.active {
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+    }
+
+    .app-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .app-tab {
+      min-height: 38px;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .app-tab.active {
       color: #061018;
       background: var(--player);
       border-color: var(--player);
@@ -437,6 +565,7 @@
       touch-action: none;
       perspective: 720px;
       user-select: none;
+      contain: layout paint;
     }
 
     .result-banner {
@@ -475,6 +604,10 @@
 
     .result-banner.show .probability-panel {
       display: block;
+    }
+
+    .result-banner.no-probability .probability-panel {
+      display: none;
     }
 
     .probability-panel h3 {
@@ -570,6 +703,8 @@
       height: 0;
       transform-style: preserve-3d;
       transform: rotateX(var(--cube-rotate-x)) rotateY(var(--cube-rotate-y));
+      will-change: transform;
+      backface-visibility: hidden;
     }
 
     .cube-link,
@@ -578,6 +713,7 @@
       left: 0;
       top: 0;
       transform-style: preserve-3d;
+      backface-visibility: hidden;
     }
 
     .cube-link {
@@ -674,10 +810,12 @@
     }
 
     body[data-theme="minimal"] .primary,
+    body[data-theme="minimal"] .app-tab.active,
     body[data-theme="minimal"] .mode-tab.active,
     body[data-theme="minimal"] .theme-tab.active,
     body[data-theme="minimal"] .size-tab.active,
     body[data-theme="paper"] .primary,
+    body[data-theme="paper"] .app-tab.active,
     body[data-theme="paper"] .mode-tab.active,
     body[data-theme="paper"] .theme-tab.active,
     body[data-theme="paper"] .size-tab.active {
@@ -691,6 +829,7 @@
     body[data-theme="minimal"] .status-bar,
     body[data-theme="minimal"] .layer,
     body[data-theme="minimal"] .toggle,
+    body[data-theme="minimal"] .app-tabs,
     body[data-theme="minimal"] .mode-tabs,
     body[data-theme="minimal"] .theme-tabs,
     body[data-theme="minimal"] .size-tabs,
@@ -698,6 +837,7 @@
     body[data-theme="paper"] .status-bar,
     body[data-theme="paper"] .layer,
     body[data-theme="paper"] .toggle,
+    body[data-theme="paper"] .app-tabs,
     body[data-theme="paper"] .mode-tabs,
     body[data-theme="paper"] .theme-tabs,
     body[data-theme="paper"] .size-tabs {
@@ -710,6 +850,11 @@
       border-color: var(--line);
       background: var(--empty);
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+    }
+
+    body[data-theme="minimal"] .cell.revealed,
+    body[data-theme="paper"] .cell.revealed {
+      background: rgba(255, 255, 255, 0.92);
     }
 
     body[data-theme="minimal"] .cube-viewer,
@@ -815,6 +960,94 @@
       pointer-events: none;
     }
 
+    .cube-point.safe {
+      border-color: color-mix(in srgb, var(--green, #67ff8b) 45%, var(--line));
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.82), rgba(103, 255, 139, 0.36) 28%, rgba(103, 255, 139, 0.14) 100%);
+    }
+
+    .cube-number {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #061018;
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.82);
+      transform: translateZ(3px);
+      pointer-events: none;
+    }
+
+    .cube-point.zero .cube-number {
+      color: rgba(6, 16, 24, 0.58);
+      font-size: 0.66rem;
+    }
+
+    .cube-point.last .cube-number {
+      font-size: 0.84rem;
+    }
+
+    body[data-theme="minimal"] .cube-number,
+    body[data-theme="paper"] .cube-number {
+      color: #111827;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.74);
+    }
+
+    .cube-point.flagged {
+      border-radius: 6px;
+      border-color: var(--win);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.64), transparent 28%),
+        linear-gradient(145deg, var(--win), color-mix(in srgb, var(--win) 55%, #000000));
+    }
+
+    .cube-point.mine-revealed {
+      border-radius: 8px;
+      border-color: var(--bot);
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), var(--bot) 32%, color-mix(in srgb, var(--bot) 58%, #000000) 100%);
+      box-shadow:
+        inset -8px -10px 12px rgba(0, 0, 0, 0.32),
+        0 0 22px color-mix(in srgb, var(--bot) 70%, transparent);
+    }
+
+    .cube-point.hideout-hidden {
+      opacity: 0.22;
+      background: rgba(255, 255, 255, 0.055);
+      box-shadow: inset -5px -6px 9px rgba(0, 0, 0, 0.22);
+    }
+
+    .cube-point.hideout-visible {
+      border-color: rgba(103, 255, 139, 0.46);
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.76), rgba(103, 255, 139, 0.22) 32%, rgba(103, 255, 139, 0.08) 100%);
+    }
+
+    .cube-point.hideout-elevator {
+      border-radius: 7px;
+      border-color: var(--win);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.58), transparent 30%),
+        linear-gradient(145deg, var(--win), color-mix(in srgb, var(--win) 55%, #000000));
+      opacity: 1;
+    }
+
+    .cube-point.hideout-obstacle {
+      border-radius: 7px;
+      border-color: rgba(190, 200, 214, 0.5);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.34), transparent 32%),
+        linear-gradient(145deg, #a5afbd, #4b5563);
+      opacity: 1;
+    }
+
+    .cube-viewer.dragging .cube-point,
+    .cube-viewer.dragging .cube-link {
+      box-shadow: none;
+    }
+
     .info {
       margin-top: 18px;
       padding-top: 16px;
@@ -832,6 +1065,12 @@
       color: var(--muted);
       font-size: 0.92rem;
       line-height: 1.55;
+    }
+
+    .detail-stat {
+      margin-bottom: 8px;
+      color: var(--text);
+      font-weight: 700;
     }
 
     .legend-row {
@@ -859,6 +1098,18 @@
       box-shadow: 0 0 12px var(--bot);
     }
 
+    .mobile-tabbar {
+      display: none;
+    }
+
+    .mobile-primary-actions {
+      display: none;
+    }
+
+    .mobile-primary-actions[hidden] {
+      display: none;
+    }
+
     body[data-theme="minimal"] .legend-chip.player,
     body[data-theme="paper"] .legend-chip.player {
       border-radius: 50%;
@@ -874,7 +1125,7 @@
 
     @media (max-width: 880px) {
       body {
-        padding: 12px;
+        padding: calc(18px + env(safe-area-inset-top)) 12px 12px;
         align-items: start;
       }
 
@@ -893,12 +1144,206 @@
     }
 
     @media (max-width: 640px) {
+      body {
+        display: block;
+        min-height: 100svh;
+        padding: calc(34px + env(safe-area-inset-top)) 10px calc(86px + env(safe-area-inset-bottom));
+      }
+
+      .app {
+        gap: 10px;
+      }
+
+      header {
+        display: grid;
+        gap: 10px;
+      }
+
+      h1 {
+        font-size: 1.72rem;
+        line-height: 1;
+      }
+
+      .tagline {
+        margin-top: 6px;
+        font-size: 0.84rem;
+      }
+
+      .score-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 0;
+      }
+
+      .score {
+        padding: 8px 9px;
+      }
+
+      .score strong {
+        font-size: 1.02rem;
+      }
+
+      .board-panel,
+      .side-panel {
+        padding: 10px;
+        border-radius: 8px;
+      }
+
+      .status-bar {
+        min-height: 0;
+        margin-bottom: 10px;
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .status-text {
+        font-size: 0.88rem;
+      }
+
+      .turn-mark {
+        width: 28px;
+        height: 28px;
+      }
+
       .layers {
         grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .layer {
+        padding: 9px;
+      }
+
+      .layer h2 {
+        margin-bottom: 7px;
+        font-size: 0.82rem;
+      }
+
+      .grid {
+        gap: 4px;
+      }
+
+      .cell {
+        border-radius: 7px;
       }
 
       .status-bar {
         align-items: start;
+      }
+
+      .cube-viewer {
+        height: min(62svh, 460px);
+        margin-top: 0;
+      }
+
+      .side-panel {
+        display: grid;
+        gap: 10px;
+      }
+
+      .side-panel > * {
+        margin-top: 0;
+      }
+
+      .app-tabs,
+      .mode-tabs,
+      .theme-tabs,
+      .size-tabs {
+        margin-top: 0;
+        gap: 6px;
+        padding: 5px;
+      }
+
+      .app-tab,
+      .mode-tab,
+      .theme-tab,
+      .size-tab {
+        min-height: 44px;
+        font-size: 0.78rem;
+      }
+
+      .control-grid {
+        gap: 8px;
+      }
+
+      .toggle {
+        margin-top: 0;
+      }
+
+      .info {
+        margin-top: 0;
+        padding-top: 12px;
+      }
+
+      .mobile-primary-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .mobile-primary-actions:empty {
+        display: none;
+      }
+
+      body[data-mobile-tab="board"] .side-panel {
+        display: none;
+      }
+
+      body[data-mobile-tab="cube"] .board-panel {
+        display: none;
+      }
+
+      body[data-mobile-tab="cube"] .side-panel > :not(.cube-viewer) {
+        display: none;
+      }
+
+      body[data-mobile-tab="settings"] .board-panel {
+        display: none;
+      }
+
+      body[data-mobile-tab="settings"] .cube-viewer {
+        display: none;
+      }
+
+      .hideout-pass {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        min-height: 100svh;
+        padding-top: calc(24px + env(safe-area-inset-top));
+        border: 0;
+        border-radius: 0;
+        background: rgba(4, 8, 14, 0.96);
+      }
+
+      .mobile-tabbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        background: color-mix(in srgb, var(--panel) 94%, #000000);
+        backdrop-filter: blur(16px);
+      }
+
+      .mobile-tab {
+        min-height: 52px;
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+        font-size: 0.82rem;
+      }
+
+      .mobile-tab.active {
+        color: #061018;
+        background: var(--player);
+        border-color: var(--player);
       }
     }
   </style>
@@ -942,14 +1387,28 @@
         </div>
       </div>
 
+      <div id="mobilePrimaryActions" class="mobile-primary-actions" aria-label="主要操作" hidden>
+        <button id="mobileFlagButton" type="button" hidden>旗モード OFF</button>
+        <button id="mobileElevatorUpButton" type="button" hidden>上の階へ</button>
+        <button id="mobileElevatorDownButton" type="button" hidden>下の階へ</button>
+      </div>
       <div class="layers" id="layers"></div>
     </section>
 
     <aside class="side-panel">
+      <div class="app-tabs" role="group" aria-label="ゲーム切替">
+        <button id="gomokuAppButton" class="app-tab active" type="button">五目並べ</button>
+        <button id="minesweeperAppButton" class="app-tab" type="button">マインスイーパ</button>
+        <button id="hideoutAppButton" class="app-tab" type="button">かくれんぼ</button>
+      </div>
+
       <div class="control-grid">
         <button id="newGameButton" class="primary">新しい対局</button>
         <button id="hintButton">おまかせ一手</button>
         <button id="botMoveButton">Botを動かす</button>
+        <button id="flagButton" hidden>旗モード OFF</button>
+        <button id="elevatorUpButton" hidden>上の階へ</button>
+        <button id="elevatorDownButton" hidden>下の階へ</button>
       </div>
 
       <div class="mode-tabs" role="group" aria-label="対戦モード">
@@ -990,11 +1449,18 @@
       </section>
 
       <section class="info">
-        <h3>直近</h3>
+        <h3>詳細</h3>
+        <p id="winRateText" class="detail-stat">勝率: 0%</p>
         <p id="historyText" class="history">まだ一手も置かれていません。</p>
       </section>
     </aside>
   </main>
+
+  <nav class="mobile-tabbar" aria-label="表示切替">
+    <button id="mobileBoardTab" class="mobile-tab active" type="button" data-mobile-tab="board">盤面</button>
+    <button id="mobileCubeTab" class="mobile-tab" type="button" data-mobile-tab="cube">立体</button>
+    <button id="mobileSettingsTab" class="mobile-tab" type="button" data-mobile-tab="settings">ホーム画面</button>
+  </nav>
 
   <script>
     const layersElement = document.getElementById("layers");
@@ -1009,6 +1475,7 @@
     const probabilityChart = document.getElementById("probabilityChart");
     const probabilitySummary = document.getElementById("probabilitySummary");
     const historyText = document.getElementById("historyText");
+    const winRateText = document.getElementById("winRateText");
     const turnMark = document.getElementById("turnMark");
     const playerWinsLabel = document.getElementById("playerWinsLabel");
     const botWinsLabel = document.getElementById("botWinsLabel");
@@ -1022,6 +1489,17 @@
     const botMoveButton = document.getElementById("botMoveButton");
     const botModeButton = document.getElementById("botModeButton");
     const twoPlayerModeButton = document.getElementById("twoPlayerModeButton");
+    const gomokuAppButton = document.getElementById("gomokuAppButton");
+    const minesweeperAppButton = document.getElementById("minesweeperAppButton");
+    const hideoutAppButton = document.getElementById("hideoutAppButton");
+    const flagButton = document.getElementById("flagButton");
+    const elevatorUpButton = document.getElementById("elevatorUpButton");
+    const elevatorDownButton = document.getElementById("elevatorDownButton");
+    const mobilePrimaryActions = document.getElementById("mobilePrimaryActions");
+    const mobileFlagButton = document.getElementById("mobileFlagButton");
+    const mobileElevatorUpButton = document.getElementById("mobileElevatorUpButton");
+    const mobileElevatorDownButton = document.getElementById("mobileElevatorDownButton");
+    const mobileTabButtons = document.querySelectorAll("[data-mobile-tab]");
     const themeButtons = document.querySelectorAll("[data-theme-choice]");
     const sizeButtons = document.querySelectorAll("[data-size-choice]");
     const ruleText = document.getElementById("ruleText");
@@ -1052,6 +1530,17 @@
     let currentTheme = localStorage.getItem(themeStorageKey) || "neon";
     let cubeRotation = { x: -24, y: 38 };
     let cubeDrag = null;
+    let cubeRotationFrame = null;
+    let appMode = "gomoku";
+    let mineBoard = [];
+    let mineStarted = false;
+    let mineCount = 0;
+    let flagMode = false;
+    let hideout = null;
+    let hideoutTimer = null;
+    let hideoutPassTimer = null;
+    let hideoutPassSeconds = 0;
+    let mobileTab = "board";
 
     function buildWinningLines() {
       const directions = [];
@@ -1106,34 +1595,105 @@
 
     function startNewGame() {
       clearTimeout(autoTimer);
+      clearInterval(hideoutTimer);
+      clearInterval(hideoutPassTimer);
       document.body.classList.remove("result-win", "result-loss");
-      board = createBoard();
-      currentTurn = "player";
       gameOver = false;
       lastMove = null;
       winningLine = [];
       outcome = null;
+
+      if (appMode === "hideout") {
+        setupHideoutGame();
+      } else if (appMode === "minesweeper") {
+        setupMinesweeperGame();
+      } else {
+        setupGomokuGame();
+      }
+
+      render();
+
+      if (appMode === "gomoku") {
+        scheduleAutoPlay();
+      }
+    }
+
+    function setupGomokuGame() {
+      board = createBoard();
+      currentTurn = "player";
       hintsLeft = { player: 5, bot: 5 };
       probabilityHistory = [{ move: 0, probability: 50 }];
       historyText.textContent = "まだ一手も置かれていません。";
-      render();
-      scheduleAutoPlay();
+    }
+
+    function setupMinesweeperGame() {
+      board = createBoard();
+      mineBoard = createMineBoard();
+      mineStarted = false;
+      mineCount = getMineCount();
+      flagMode = false;
+      currentTurn = "player";
+      probabilityHistory = [];
+      historyText.textContent = "爆弾を避けて、安全なマスを開いてください。";
+    }
+
+    function setupHideoutGame() {
+      boardSize = 5;
+      winningLines = buildWinningLines();
+      board = createBoard();
+      probabilityHistory = [];
+      currentTurn = "hider";
+      hideout = {
+        phase: "hide",
+        activeRole: "hider",
+        hider: { x: 4, y: 4, z: 0 },
+        seeker: { x: 0, y: 0, z: 4 },
+        obstacles: createHideoutObstacles(),
+        elevator: { x: 4, y: 0 },
+        hideSecondsLeft: 10,
+        seekerMovesSinceHider: 0,
+        seekerMoves: 0,
+        hiderMoves: 0,
+        round: 0,
+        passMessage: ""
+      };
+      localStorage.setItem(sizeStorageKey, "5");
+      historyText.textContent = "隠れる側は10秒以内に隠れる場所を決めてください。";
+      startHideoutCountdown();
     }
 
     function render() {
       document.documentElement.style.setProperty("--board-size", boardSize);
       layersElement.innerHTML = "";
       cubeScene.innerHTML = "";
-      resultBanner.className = "result-banner" + (outcome ? " show " + outcome.type : "");
+      resultBanner.className = "result-banner" +
+        (outcome ? " show " + outcome.type : "") +
+        (appMode !== "gomoku" ? " no-probability" : "");
       resultTitle.textContent = outcome ? outcome.title : "";
       resultMessage.textContent = outcome ? outcome.message : "";
-      tagline.textContent = boardSize + "×" + boardSize + "×" + boardSize + "の立方体を" + boardSize + "つの断面で操作します。直線に" + boardSize + "つそろえると勝利です。";
-      ruleText.textContent = "1段目から" + boardSize + "段目までの" + boardSize + "×" + boardSize + "断面にコマを置きます。横、縦、奥行き、斜め、空間斜めなど、立方体内の一直線に" + boardSize + "つそろえば勝ちです。おまかせ一手はBot対戦ではあなたが5回まで、2人対戦では先手と後手がそれぞれ5回まで使えます。";
+
+      if (appMode === "hideout") {
+        tagline.textContent = "5階建ての立体かくれんぼです。隠れる側と探す側を交代で操作します。";
+        ruleText.textContent = "探す側は1階の角から開始します。隠れる側は開始10秒で場所を決め、以後は探す側が2回動くごとに1回だけ動けます。見える範囲は同じ階の周囲3×3です。各階の角にあるエレベーターで階を移動できます。";
+      } else if (appMode === "minesweeper") {
+        tagline.textContent = boardSize + "×" + boardSize + "×" + boardSize + "の立体マインスイーパです。" + boardSize + "つの断面から安全なマスを開きます。";
+        ruleText.textContent = "数字は周囲26方向にある爆弾の数です。旗モードで爆弾候補に印を付け、爆弾以外をすべて開くとクリアです。";
+      } else {
+        tagline.textContent = boardSize + "×" + boardSize + "×" + boardSize + "の立方体を" + boardSize + "つの断面で操作します。直線に" + boardSize + "つそろえると勝利です。";
+        ruleText.textContent = "1段目から" + boardSize + "段目までの" + boardSize + "×" + boardSize + "断面にコマを置きます。横、縦、奥行き、斜め、空間斜めなど、立方体内の一直線に" + boardSize + "つそろえば勝ちです。おまかせ一手はBot対戦ではあなたが5回まで、2人対戦では先手と後手がそれぞれ5回まで使えます。";
+      }
+
+      if (appMode === "hideout" && hideout?.phase === "pass") {
+        renderHideoutPassScreen();
+        updateStatus();
+        updateControls();
+        return;
+      }
 
       for (let z = 0; z < boardSize; z++) {
         const layer = document.createElement("section");
         layer.className = "layer";
-        layer.innerHTML = "<h2>" + (z + 1) + "段目</h2>";
+        layer.innerHTML = "<h2>" + getLayerLabel(z) + "</h2>";
 
         const grid = document.createElement("div");
         grid.className = "grid";
@@ -1149,22 +1709,35 @@
             cell.dataset.x = String(x);
             cell.dataset.y = String(y);
             cell.dataset.z = String(z);
-            cell.setAttribute("aria-label", (z + 1) + "段目 " + (y + 1) + "行 " + (x + 1) + "列");
+            cell.setAttribute("aria-label", getLayerLabel(z) + " " + (y + 1) + "行 " + (x + 1) + "列");
 
-            if (owner) {
-              cell.classList.add(players[owner].className);
+            if (appMode === "hideout") {
+              configureHideoutCell(cell, position);
+            } else if (appMode === "minesweeper") {
+              configureMineCell(cell, position);
+            } else {
+              if (owner) {
+                cell.classList.add(players[owner].className);
+              }
+
+              if (lastMove && samePosition(lastMove, position)) {
+                cell.classList.add("last");
+              }
+
+              if (winningLine.some(winningCell => samePosition(winningCell, position))) {
+                cell.classList.add("win");
+              }
+
+              cell.disabled = gameOver || !isHumanTurn() || Boolean(owner);
             }
 
-            if (lastMove && samePosition(lastMove, position)) {
-              cell.classList.add("last");
-            }
-
-            if (winningLine.some(winningCell => samePosition(winningCell, position))) {
-              cell.classList.add("win");
-            }
-
-            cell.disabled = gameOver || !isHumanTurn() || Boolean(owner);
             cell.addEventListener("click", () => handleCellClick(position));
+            cell.addEventListener("contextmenu", event => {
+              event.preventDefault();
+              if (appMode === "minesweeper") {
+                toggleMineFlag(position);
+              }
+            });
             grid.appendChild(cell);
           }
         }
@@ -1173,10 +1746,11 @@
         layersElement.appendChild(layer);
       }
 
+      cubeViewer.hidden = false;
       renderCube();
       updateStatus();
       updateControls();
-      if (outcome) {
+      if (outcome && appMode === "gomoku") {
         requestAnimationFrame(drawProbabilityChart);
       }
     }
@@ -1257,6 +1831,7 @@
             const point = document.createElement("span");
             const owner = board[z][y][x];
             const position = { x, y, z };
+            const mineCell = mineBoard[z]?.[y]?.[x];
 
             point.className = "cube-point";
             point.title = describePosition(position);
@@ -1265,13 +1840,34 @@
             point.style.setProperty("--y", cubePosition.y);
             point.style.setProperty("--z", cubePosition.z);
 
-            if (owner) {
+            if (appMode === "hideout" && hideout) {
+              configureHideoutCubePoint(point, position);
+            } else if (appMode === "minesweeper" && mineCell) {
+              if (mineCell.revealed && !mineCell.mine) {
+                point.classList.add("safe");
+                if (mineCell.count === 0) {
+                  point.classList.add("zero");
+                }
+                point.title += " 周囲の爆弾: " + mineCell.count;
+                const number = document.createElement("span");
+                number.className = "cube-number";
+                number.textContent = String(mineCell.count);
+                point.appendChild(number);
+              }
+              if (mineCell.flagged) {
+                point.classList.add("flagged");
+              }
+              if ((gameOver && mineCell.mine) || (mineCell.revealed && mineCell.mine)) {
+                point.classList.add("mine-revealed");
+              }
+            } else if (owner) {
               point.classList.add(players[owner].className);
             }
+
             if (lastMove && samePosition(lastMove, position)) {
               point.classList.add("last");
             }
-            if (winningLine.some(winningCell => samePosition(winningCell, position))) {
+            if (appMode === "gomoku" && winningLine.some(winningCell => samePosition(winningCell, position))) {
               point.classList.add("win");
             }
             cubeScene.appendChild(point);
@@ -1280,13 +1876,47 @@
       }
     }
 
+    function configureHideoutCubePoint(point, position) {
+      const activePosition = getHideoutActivePosition();
+      const visible = hideout.phase === "hide" || isHideoutVisible(position, activePosition);
+      const elevator = isHideoutElevator(position);
+      const obstacle = isHideoutObstacle(position);
+      const self = samePosition(position, activePosition);
+
+      point.title = describeFloorPosition(position);
+
+      if (visible || elevator) {
+        point.classList.add("hideout-visible");
+      } else {
+        point.classList.add("hideout-hidden");
+      }
+
+      if (self) {
+        point.classList.add(hideout.activeRole === "seeker" ? "player" : "bot", "last");
+        appendCubeText(point, hideout.activeRole === "seeker" ? "探" : "隠");
+      } else if (elevator) {
+        point.classList.add("hideout-elevator");
+        appendCubeText(point, "昇");
+      } else if (visible && obstacle) {
+        point.classList.add("hideout-obstacle");
+        appendCubeText(point, "障");
+      }
+    }
+
+    function appendCubeText(point, text) {
+      const label = document.createElement("span");
+      label.className = "cube-number";
+      label.textContent = text;
+      point.appendChild(label);
+    }
+
     function renderCubeAxisLabels() {
       const labelAnchor = boardSize === 5
         ? { x: -0.9, z: -0.72 }
         : { x: -0.25, z: -0.72 };
 
       Array.from({ length: boardSize }, (_, index) => ({
-        text: (index + 1) + "段",
+        text: appMode === "hideout" ? getDisplayFloor(index) + "階" : (index + 1) + "段",
         x: labelAnchor.x,
         y: index,
         z: labelAnchor.z
@@ -1317,6 +1947,58 @@
     }
 
     function updateStatus() {
+      if (appMode === "hideout") {
+        playerWinsLabel.textContent = "探す側";
+        botWinsLabel.textContent = "隠れる側";
+        playerWinsText.textContent = hideout ? String(hideout.seekerMoves) : "0";
+        botWinsText.textContent = hideout ? String(hideout.hiderMoves) : "0";
+        moveCountText.textContent = hideout ? String(hideout.round) : "0";
+        playerLegendLabel.textContent = "探す側";
+        botLegendLabel.textContent = "隠れる側";
+        turnMark.classList.toggle("bot", hideout?.activeRole === "hider");
+        updateDetailStats("移動数: 探す側 " + playerWinsText.textContent + " / 隠れる側 " + botWinsText.textContent);
+
+        if (gameOver) {
+          turnMark.classList.toggle("bot", false);
+          return;
+        }
+
+        if (hideout?.phase === "pass") {
+          statusText.textContent = "交代中です。次の人が操作するまで画面を隠しています。";
+        } else if (hideout?.phase === "hide") {
+          statusText.textContent = "隠れる側の準備時間です。残り" + hideout.hideSecondsLeft + "秒。好きな隠れ場所を選んでください。";
+        } else {
+          const active = getHideoutActivePosition();
+          statusText.textContent = getHideoutRoleLabel(hideout.activeRole) + "の番です。現在地: " + describeFloorPosition(active) + "。1マス移動できます。";
+        }
+        return;
+      }
+
+      if (appMode === "minesweeper") {
+        const safeCells = boardSize * boardSize * boardSize - mineCount;
+        const revealedSafeCells = getRevealedSafeCount();
+
+        moveCountText.textContent = String(revealedSafeCells);
+        playerWinsText.textContent = String(mineCount);
+        botWinsText.textContent = String(getFlagCount());
+        playerWinsLabel.textContent = "爆弾";
+        botWinsLabel.textContent = "旗";
+        playerLegendLabel.textContent = "安全";
+        botLegendLabel.textContent = "爆弾";
+        turnMark.classList.toggle("bot", flagMode);
+        updateDetailStats("進行: 安全マス " + revealedSafeCells + " / " + safeCells);
+
+        if (gameOver) {
+          turnMark.classList.toggle("bot", false);
+          return;
+        }
+
+        statusText.textContent = flagMode
+          ? "旗モードです。爆弾だと思うマスに印を付けます。"
+          : "安全だと思うマスを開いてください。残り安全マスは" + (safeCells - revealedSafeCells) + "です。";
+        return;
+      }
+
       const totalCells = boardSize * boardSize * boardSize;
       moveCountText.textContent = String(getAvailableMoves().length === 0 ? totalCells : totalCells - getAvailableMoves().length);
       playerWinsText.textContent = String(playerWins);
@@ -1326,6 +2008,7 @@
       playerLegendLabel.textContent = getPlayerLabel("player");
       botLegendLabel.textContent = getPlayerLabel("bot");
       turnMark.classList.toggle("bot", currentTurn === "bot");
+      updateDetailStats();
 
       if (gameOver) {
         turnMark.classList.toggle("bot", false);
@@ -1339,13 +2022,101 @@
       }
     }
 
+    function updateDetailStats(customText) {
+      if (customText) {
+        winRateText.textContent = customText;
+        return;
+      }
+
+      const totalGames = playerWins + botWins;
+      const winRate = totalGames === 0 ? 0 : Math.round(playerWins / totalGames * 100);
+
+      winRateText.textContent = getPlayerLabel("player") + "の勝率: " + winRate + "%";
+    }
+
     function updateControls() {
+      gomokuAppButton.classList.toggle("active", appMode === "gomoku");
+      minesweeperAppButton.classList.toggle("active", appMode === "minesweeper");
+      hideoutAppButton.classList.toggle("active", appMode === "hideout");
+
+      if (appMode === "hideout") {
+        const activePosition = hideout ? getHideoutActivePosition() : { x: 0, y: 0, z: 0 };
+        const canUseElevator = hideout && !gameOver && hideout.phase !== "pass" && isHideoutElevator(activePosition);
+        hintButton.hidden = true;
+        botMoveButton.hidden = true;
+        flagButton.hidden = true;
+        elevatorUpButton.hidden = false;
+        elevatorDownButton.hidden = false;
+        elevatorUpButton.disabled = !canUseElevator || activePosition.z <= 0;
+        elevatorDownButton.disabled = !canUseElevator || activePosition.z >= 4;
+        mobileFlagButton.hidden = true;
+        mobileElevatorUpButton.hidden = false;
+        mobileElevatorDownButton.hidden = false;
+        mobilePrimaryActions.hidden = false;
+        mobileElevatorUpButton.disabled = elevatorUpButton.disabled;
+        mobileElevatorDownButton.disabled = elevatorDownButton.disabled;
+        botModeButton.disabled = true;
+        twoPlayerModeButton.disabled = true;
+        autoPlayToggle.disabled = true;
+        botModeButton.classList.remove("active");
+        twoPlayerModeButton.classList.remove("active");
+        themeButtons.forEach(button => {
+          button.classList.toggle("active", button.dataset.themeChoice === currentTheme);
+        });
+        sizeButtons.forEach(button => {
+          const isFive = Number(button.dataset.sizeChoice) === 5;
+          button.classList.toggle("active", isFive);
+          button.disabled = true;
+        });
+        return;
+      }
+
+      if (appMode === "minesweeper") {
+        hintButton.hidden = true;
+        botMoveButton.hidden = true;
+        flagButton.hidden = false;
+        elevatorUpButton.hidden = true;
+        elevatorDownButton.hidden = true;
+        mobileFlagButton.hidden = false;
+        mobileElevatorUpButton.hidden = true;
+        mobileElevatorDownButton.hidden = true;
+        mobilePrimaryActions.hidden = false;
+        flagButton.textContent = flagMode ? "旗モード ON" : "旗モード OFF";
+        mobileFlagButton.textContent = flagButton.textContent;
+        flagButton.disabled = gameOver;
+        mobileFlagButton.disabled = flagButton.disabled;
+        botModeButton.disabled = true;
+        twoPlayerModeButton.disabled = true;
+        autoPlayToggle.disabled = true;
+        botModeButton.classList.remove("active");
+        twoPlayerModeButton.classList.remove("active");
+        themeButtons.forEach(button => {
+          button.classList.toggle("active", button.dataset.themeChoice === currentTheme);
+        });
+        sizeButtons.forEach(button => {
+          button.classList.toggle("active", Number(button.dataset.sizeChoice) === boardSize);
+          button.disabled = false;
+        });
+        return;
+      }
+
       const isPlayable = !gameOver && isHumanTurn();
       const currentHintsLeft = getHintsLeftForCurrentTurn();
+      hintButton.hidden = false;
+      botMoveButton.hidden = false;
+      flagButton.hidden = true;
+      elevatorUpButton.hidden = true;
+      elevatorDownButton.hidden = true;
+      mobileFlagButton.hidden = true;
+      mobileElevatorUpButton.hidden = true;
+      mobileElevatorDownButton.hidden = true;
+      mobilePrimaryActions.hidden = true;
       hintButton.textContent = "おまかせ一手 残り" + currentHintsLeft + "回";
       hintButton.disabled = !isPlayable || currentHintsLeft <= 0;
       botMoveButton.disabled = gameOver || gameMode !== "bot" || currentTurn !== "bot";
       autoPlayToggle.disabled = gameMode !== "bot";
+      botModeButton.disabled = false;
+      twoPlayerModeButton.disabled = false;
       botModeButton.classList.toggle("active", gameMode === "bot");
       twoPlayerModeButton.classList.toggle("active", gameMode === "twoPlayer");
       themeButtons.forEach(button => {
@@ -1353,15 +2124,574 @@
       });
       sizeButtons.forEach(button => {
         button.classList.toggle("active", Number(button.dataset.sizeChoice) === boardSize);
+        button.disabled = false;
       });
     }
 
     function handleCellClick(position) {
+      if (appMode === "hideout") {
+        handleHideoutCellClick(position);
+        return;
+      }
+
+      if (appMode === "minesweeper") {
+        handleMineCellClick(position);
+        return;
+      }
+
       if (!isHumanTurn()) {
         return;
       }
 
       placeMove(position, currentTurn);
+    }
+
+    function renderHideoutPassScreen() {
+      const pass = document.createElement("div");
+      pass.className = "hideout-pass";
+      pass.innerHTML = "<strong>交代中</strong><span>" + hideout.passMessage + "</span><span>あと " + hideoutPassSeconds + " 秒</span>";
+      layersElement.appendChild(pass);
+      cubeViewer.hidden = true;
+    }
+
+    function createHideoutObstacles() {
+      const blocked = new Set([
+        positionKey({ x: 0, y: 0, z: 4 }),
+        positionKey({ x: 4, y: 4, z: 0 })
+      ]);
+      const elevator = { x: 4, y: 0 };
+      for (let z = 0; z < 5; z++) {
+        blocked.add(positionKey({ x: elevator.x, y: elevator.y, z }));
+      }
+
+      const obstacles = [];
+      while (obstacles.length < 10) {
+        const position = {
+          x: Math.floor(Math.random() * 5),
+          y: Math.floor(Math.random() * 5),
+          z: Math.floor(Math.random() * 5)
+        };
+        const key = positionKey(position);
+        if (!blocked.has(key)) {
+          blocked.add(key);
+          obstacles.push(position);
+        }
+      }
+
+      return obstacles;
+    }
+
+    function configureHideoutCell(cell, position) {
+      const activePosition = getHideoutActivePosition();
+      const isSelf = samePosition(position, activePosition);
+      const isObstacle = isHideoutObstacle(position);
+      const isElevator = isHideoutElevator(position);
+      const visible = hideout.phase === "hide" || isHideoutVisible(position, activePosition) || isElevator;
+      const isTarget = canMoveHideoutTo(position);
+
+      cell.disabled = gameOver || hideout.phase === "pass" || !isTarget;
+      cell.classList.add(visible ? "visible-zone" : "hidden-cell");
+
+      if (visible && isObstacle) {
+        cell.classList.add("obstacle");
+        cell.textContent = "障";
+      }
+
+      if (visible && isElevator) {
+        cell.classList.add("elevator");
+        cell.textContent = "昇";
+      }
+
+      if (isSelf) {
+        cell.classList.add("hideout-current", hideout.activeRole === "seeker" ? "seeker" : "hider");
+        cell.textContent = hideout.activeRole === "seeker" ? "探" : "隠";
+      } else if (isTarget) {
+        cell.classList.add("hideout-target");
+      }
+    }
+
+    function handleHideoutCellClick(position) {
+      if (gameOver || !hideout || hideout.phase === "pass" || !canMoveHideoutTo(position)) {
+        return;
+      }
+
+      if (hideout.activeRole === "hider") {
+        hideout.hider = { ...position };
+        hideout.hiderMoves++;
+      } else {
+        hideout.seeker = { ...position };
+        hideout.seekerMoves++;
+        hideout.seekerMovesSinceHider++;
+      }
+
+      lastMove = position;
+
+      if (isHideoutFound()) {
+        finishHideoutGame("seeker");
+        return;
+      }
+
+      if (hideout.phase === "hide") {
+        historyText.textContent = "隠れる場所を " + describeFloorPosition(position) + " にしました。10秒経つと探す側に交代します。";
+        render();
+        return;
+      }
+
+      historyText.textContent = getHideoutRoleLabel(hideout.activeRole) + "が " + describeFloorPosition(position) + " へ移動しました。";
+      advanceHideoutTurn();
+    }
+
+    function canMoveHideoutTo(position) {
+      if (!hideout || hideout.phase === "pass") {
+        return false;
+      }
+
+      const activePosition = getHideoutActivePosition();
+      if (isHideoutObstacle(position)) {
+        return false;
+      }
+
+      if (samePosition(position, activePosition)) {
+        return false;
+      }
+
+      if (hideout.phase === "hide" && hideout.activeRole === "hider") {
+        return !samePosition(position, hideout.seeker);
+      }
+
+      const dz = Math.abs(position.z - activePosition.z);
+      const distance = Math.abs(position.x - activePosition.x) + Math.abs(position.y - activePosition.y) + dz;
+      const usesElevator = isHideoutElevator(activePosition) && isHideoutElevator(position) &&
+        position.x === activePosition.x && position.y === activePosition.y && dz === 1;
+
+      if (usesElevator) {
+        return true;
+      }
+
+      return dz === 0 && distance === 1;
+    }
+
+    function advanceHideoutTurn() {
+      if (hideout.activeRole === "hider") {
+        beginHideoutPass("探す側に交代します。画面から目を離してください。", "seeker");
+        return;
+      }
+
+      if (hideout.seekerMovesSinceHider >= 2) {
+        hideout.seekerMovesSinceHider = 0;
+        beginHideoutPass("隠れる側に交代します。画面から目を離してください。", "hider");
+      } else {
+        hideout.round++;
+        render();
+      }
+    }
+
+    function beginHideoutPass(message, nextRole) {
+      clearInterval(hideoutPassTimer);
+      hideout.phase = "pass";
+      hideout.passMessage = message;
+      hideout.nextRole = nextRole;
+      hideoutPassSeconds = 3;
+      setMobileTab("board");
+      render();
+      hideoutPassTimer = setInterval(() => {
+        hideoutPassSeconds--;
+        if (hideoutPassSeconds <= 0) {
+          clearInterval(hideoutPassTimer);
+          hideout.phase = "play";
+          hideout.activeRole = hideout.nextRole;
+          hideout.nextRole = null;
+          hideout.round++;
+        }
+        render();
+      }, 1000);
+    }
+
+    function startHideoutCountdown() {
+      clearInterval(hideoutTimer);
+      hideoutTimer = setInterval(() => {
+        if (!hideout || hideout.phase !== "hide") {
+          clearInterval(hideoutTimer);
+          return;
+        }
+
+        hideout.hideSecondsLeft--;
+        if (hideout.hideSecondsLeft <= 0) {
+          clearInterval(hideoutTimer);
+          beginHideoutPass("探す側に交代します。画面から目を離してください。", "seeker");
+        } else {
+          render();
+        }
+      }, 1000);
+    }
+
+    function moveHideoutElevator(direction) {
+      if (!hideout || gameOver || hideout.phase === "pass") {
+        return;
+      }
+
+      const activePosition = getHideoutActivePosition();
+      const next = { ...activePosition, z: activePosition.z + direction };
+      if (isInsideCube(next) && canMoveHideoutTo(next)) {
+        handleHideoutCellClick(next);
+      }
+    }
+
+    function getHideoutActivePosition() {
+      return hideout.activeRole === "seeker" ? hideout.seeker : hideout.hider;
+    }
+
+    function isHideoutVisible(position, activePosition) {
+      return position.z === activePosition.z &&
+        Math.abs(position.x - activePosition.x) <= 1 &&
+        Math.abs(position.y - activePosition.y) <= 1;
+    }
+
+    function isHideoutObstacle(position) {
+      return hideout.obstacles.some(obstacle => samePosition(obstacle, position));
+    }
+
+    function isHideoutElevator(position) {
+      return position.x === hideout.elevator.x && position.y === hideout.elevator.y;
+    }
+
+    function isHideoutFound() {
+      return hideout.seeker.z === hideout.hider.z &&
+        Math.abs(hideout.seeker.x - hideout.hider.x) <= 1 &&
+        Math.abs(hideout.seeker.y - hideout.hider.y) <= 1;
+    }
+
+    function finishHideoutGame(winner) {
+      gameOver = true;
+      clearInterval(hideoutTimer);
+      clearInterval(hideoutPassTimer);
+      const seekerWon = winner === "seeker";
+      outcome = {
+        type: seekerWon ? "win" : "loss",
+        title: seekerWon ? "探す側の勝利" : "隠れる側の勝利",
+        message: seekerWon ? "探す側が隠れる側を見つけました。" : "隠れる側が逃げ切りました。"
+      };
+      document.body.classList.remove("result-win", "result-loss");
+      document.body.classList.add(seekerWon ? "result-win" : "result-loss");
+      statusText.textContent = outcome.title + "。" + outcome.message;
+      historyText.textContent = "隠れていた場所は " + describeFloorPosition(hideout.hider) + " でした。";
+      render();
+    }
+
+    function getHideoutRoleLabel(role) {
+      return role === "seeker" ? "探す側" : "隠れる側";
+    }
+
+    function describeFloorPosition(position) {
+      return getDisplayFloor(position.z) + "階・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
+    }
+
+    function getLayerLabel(z) {
+      return appMode === "hideout" ? getDisplayFloor(z) + "階" : (z + 1) + "段目";
+    }
+
+    function getDisplayFloor(z) {
+      return boardSize - z;
+    }
+
+    function createMineBoard() {
+      return Array.from({ length: boardSize }, () =>
+        Array.from({ length: boardSize }, () =>
+          Array.from({ length: boardSize }, () => ({
+            mine: false,
+            revealed: false,
+            flagged: false,
+            count: 0
+          }))
+        )
+      );
+    }
+
+    function configureMineCell(cell, position) {
+      const mineCell = mineBoard[position.z][position.y][position.x];
+
+      if (mineCell.revealed) {
+        cell.classList.add("revealed");
+        if (mineCell.mine) {
+          cell.classList.add("mine");
+          cell.textContent = "爆";
+        } else if (mineCell.count > 0) {
+          const number = document.createElement("span");
+          number.className = "cell-number";
+          number.textContent = String(mineCell.count);
+          cell.appendChild(number);
+        }
+      }
+
+      if (mineCell.flagged && !mineCell.revealed) {
+        cell.classList.add("flagged");
+        cell.textContent = "旗";
+      }
+
+      if (lastMove && samePosition(lastMove, position)) {
+        cell.classList.add("last");
+      }
+
+      cell.disabled = gameOver || mineCell.revealed;
+    }
+
+    function getMineCount() {
+      return boardSize === 5 ? 24 : 5;
+    }
+
+    function handleMineCellClick(position) {
+      if (gameOver) {
+        return;
+      }
+
+      if (flagMode) {
+        toggleMineFlag(position);
+        return;
+      }
+
+      revealMineCell(position);
+    }
+
+    function toggleMineFlag(position) {
+      if (gameOver) {
+        return;
+      }
+
+      const mineCell = mineBoard[position.z][position.y][position.x];
+      if (mineCell.revealed) {
+        return;
+      }
+
+      mineCell.flagged = !mineCell.flagged;
+      lastMove = position;
+      historyText.textContent = describePosition(position) + (mineCell.flagged ? " に旗を立てました。" : " の旗を外しました。");
+      render();
+    }
+
+    function revealMineCell(position) {
+      if (gameOver) {
+        return;
+      }
+
+      const mineCell = mineBoard[position.z][position.y][position.x];
+      if (mineCell.flagged || mineCell.revealed) {
+        return;
+      }
+
+      if (!mineStarted) {
+        placeMines(position);
+        mineStarted = true;
+      }
+
+      lastMove = position;
+
+      if (mineCell.mine) {
+        mineCell.revealed = true;
+        finishMineLoss(position);
+        return;
+      }
+
+      const openedCount = revealSafeArea(position);
+      if (checkMineWin()) {
+        finishMineWin();
+        return;
+      }
+
+      historyText.textContent = describePosition(position) + " から" + openedCount + "マス開きました。";
+      render();
+    }
+
+    function placeMines(safePosition) {
+      let safeZone = new Set([positionKey(safePosition), ...getNeighbors(safePosition).map(positionKey)]);
+      const candidates = [];
+
+      collectMineCandidates(safeZone, candidates);
+
+      if (candidates.length < mineCount) {
+        candidates.length = 0;
+        safeZone = new Set([positionKey(safePosition)]);
+        collectMineCandidates(safeZone, candidates);
+      }
+
+      shuffle(candidates).slice(0, mineCount).forEach(position => {
+        mineBoard[position.z][position.y][position.x].mine = true;
+      });
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const position = { x, y, z };
+            mineBoard[z][y][x].count = getNeighbors(position)
+              .filter(neighbor => mineBoard[neighbor.z][neighbor.y][neighbor.x].mine)
+              .length;
+          }
+        }
+      }
+    }
+
+    function collectMineCandidates(safeZone, candidates) {
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const position = { x, y, z };
+            if (!safeZone.has(positionKey(position))) {
+              candidates.push(position);
+            }
+          }
+        }
+      }
+    }
+
+    function revealSafeArea(startPosition) {
+      const queue = [startPosition];
+      const visited = new Set();
+      let openedCount = 0;
+
+      while (queue.length > 0) {
+        const position = queue.shift();
+        const key = positionKey(position);
+        if (visited.has(key)) {
+          continue;
+        }
+        visited.add(key);
+
+        const mineCell = mineBoard[position.z][position.y][position.x];
+        if (mineCell.revealed || mineCell.flagged || mineCell.mine) {
+          continue;
+        }
+
+        mineCell.revealed = true;
+        openedCount++;
+
+        if (mineCell.count === 0) {
+          getNeighbors(position).forEach(neighbor => {
+            if (!visited.has(positionKey(neighbor))) {
+              queue.push(neighbor);
+            }
+          });
+        }
+      }
+
+      return openedCount;
+    }
+
+    function getNeighbors(position) {
+      const neighbors = [];
+
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0 && dz === 0) {
+              continue;
+            }
+
+            const neighbor = {
+              x: position.x + dx,
+              y: position.y + dy,
+              z: position.z + dz
+            };
+
+            if (isInsideCube(neighbor)) {
+              neighbors.push(neighbor);
+            }
+          }
+        }
+      }
+
+      return neighbors;
+    }
+
+    function checkMineWin() {
+      return getRevealedSafeCount() === boardSize * boardSize * boardSize - mineCount;
+    }
+
+    function getRevealedSafeCount() {
+      let count = 0;
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const mineCell = mineBoard[z][y][x];
+            if (mineCell.revealed && !mineCell.mine) {
+              count++;
+            }
+          }
+        }
+      }
+
+      return count;
+    }
+
+    function getFlagCount() {
+      let count = 0;
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            if (mineBoard[z][y][x].flagged) {
+              count++;
+            }
+          }
+        }
+      }
+
+      return count;
+    }
+
+    function revealAllMines() {
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const mineCell = mineBoard[z][y][x];
+            if (mineCell.mine) {
+              mineCell.revealed = true;
+              mineCell.flagged = false;
+            }
+          }
+        }
+      }
+    }
+
+    function finishMineLoss(position) {
+      gameOver = true;
+      revealAllMines();
+      outcome = {
+        type: "loss",
+        title: "爆発",
+        message: describePosition(position) + " に爆弾がありました。"
+      };
+      document.body.classList.remove("result-win", "result-loss");
+      document.body.classList.add("result-loss");
+      statusText.textContent = "爆発しました。新しいゲームで再挑戦できます。";
+      historyText.textContent = describePosition(position) + " の爆弾を開いてしまいました。";
+      render();
+    }
+
+    function finishMineWin() {
+      gameOver = true;
+      outcome = {
+        type: "win",
+        title: "クリア",
+        message: "爆弾以外のマスをすべて開きました。"
+      };
+      document.body.classList.remove("result-win", "result-loss");
+      document.body.classList.add("result-win");
+      statusText.textContent = "クリアです。爆弾以外のマスをすべて開きました。";
+      historyText.textContent = "立体マインスイーパをクリアしました。";
+      render();
+    }
+
+    function positionKey(position) {
+      return position.x + "," + position.y + "," + position.z;
+    }
+
+    function shuffle(items) {
+      for (let index = items.length - 1; index > 0; index--) {
+        const target = Math.floor(Math.random() * (index + 1));
+        [items[index], items[target]] = [items[target], items[index]];
+      }
+
+      return items;
     }
 
     function isHumanTurn() {
@@ -1699,7 +3029,7 @@
     function scheduleAutoPlay() {
       clearTimeout(autoTimer);
 
-      if (autoPlayToggle.checked && gameMode === "bot" && !gameOver) {
+      if (appMode === "gomoku" && autoPlayToggle.checked && gameMode === "bot" && !gameOver) {
         autoTimer = setTimeout(() => {
           if (currentTurn === "player") {
             makePlayerHintMove();
@@ -1734,6 +3064,29 @@
       return getHintsLeft(currentTurn);
     }
 
+    function setAppMode(mode) {
+      if (appMode === mode) {
+        return;
+      }
+
+      clearInterval(hideoutTimer);
+      clearInterval(hideoutPassTimer);
+      appMode = mode;
+      autoPlayToggle.checked = false;
+      setMobileTab("board");
+      startNewGame();
+    }
+
+    function setMobileTab(tab) {
+      mobileTab = tab;
+      document.body.dataset.mobileTab = tab;
+      mobileTabButtons.forEach(button => {
+        const isActive = button.dataset.mobileTab === tab;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-current", isActive ? "page" : "false");
+      });
+    }
+
     function setGameMode(mode) {
       if (gameMode === mode) {
         return;
@@ -1751,7 +3104,7 @@
       document.body.dataset.theme = theme;
       localStorage.setItem(themeStorageKey, theme);
       updateControls();
-      if (outcome) {
+      if (outcome && appMode === "gomoku") {
         requestAnimationFrame(drawProbabilityChart);
       }
     }
@@ -1773,20 +3126,40 @@
       return a.x === b.x && a.y === b.y && a.z === b.z;
     }
 
-    function updateCubeRotation() {
+    function applyCubeRotation() {
       cubeScene.style.setProperty("--cube-rotate-x", cubeRotation.x + "deg");
       cubeScene.style.setProperty("--cube-rotate-y", cubeRotation.y + "deg");
       cubeScene.style.setProperty("--cube-rotate-x-inverse", -cubeRotation.x + "deg");
       cubeScene.style.setProperty("--cube-rotate-y-inverse", -cubeRotation.y + "deg");
+      cubeRotationFrame = null;
+    }
+
+    function updateCubeRotation() {
+      if (cubeRotationFrame) {
+        cancelAnimationFrame(cubeRotationFrame);
+        cubeRotationFrame = null;
+      }
+
+      applyCubeRotation();
+    }
+
+    function requestCubeRotationUpdate() {
+      if (cubeRotationFrame) {
+        return;
+      }
+
+      cubeRotationFrame = requestAnimationFrame(applyCubeRotation);
     }
 
     function startCubeDrag(event) {
+      event.preventDefault();
       cubeDrag = {
         x: event.clientX,
         y: event.clientY,
         rotationX: cubeRotation.x,
         rotationY: cubeRotation.y
       };
+      cubeViewer.classList.add("dragging");
       cubeViewer.setPointerCapture(event.pointerId);
     }
 
@@ -1795,21 +3168,46 @@
         return;
       }
 
-      const deltaX = event.clientX - cubeDrag.x;
-      const deltaY = event.clientY - cubeDrag.y;
+      const dragEvents = event.getCoalescedEvents ? event.getCoalescedEvents() : [];
+      const dragEvent = dragEvents.length ? dragEvents[dragEvents.length - 1] : event;
+      const deltaX = dragEvent.clientX - cubeDrag.x;
+      const deltaY = dragEvent.clientY - cubeDrag.y;
 
       cubeRotation = {
         x: Math.max(-78, Math.min(48, cubeDrag.rotationX - deltaY * 0.45)),
         y: cubeDrag.rotationY + deltaX * 0.55
       };
+      requestCubeRotationUpdate();
+    }
+
+    function endCubeDrag(event) {
+      if (event?.pointerId !== undefined && cubeViewer.hasPointerCapture(event.pointerId)) {
+        cubeViewer.releasePointerCapture(event.pointerId);
+      }
+
+      cubeDrag = null;
+      cubeViewer.classList.remove("dragging");
       updateCubeRotation();
     }
 
-    function endCubeDrag() {
-      cubeDrag = null;
-    }
-
     document.getElementById("newGameButton").addEventListener("click", startNewGame);
+    gomokuAppButton.addEventListener("click", () => setAppMode("gomoku"));
+    minesweeperAppButton.addEventListener("click", () => setAppMode("minesweeper"));
+    hideoutAppButton.addEventListener("click", () => setAppMode("hideout"));
+    flagButton.addEventListener("click", () => {
+      flagMode = !flagMode;
+      updateStatus();
+      updateControls();
+    });
+    mobileFlagButton.addEventListener("click", () => {
+      flagMode = !flagMode;
+      updateStatus();
+      updateControls();
+    });
+    elevatorUpButton.addEventListener("click", () => moveHideoutElevator(-1));
+    elevatorDownButton.addEventListener("click", () => moveHideoutElevator(1));
+    mobileElevatorUpButton.addEventListener("click", () => moveHideoutElevator(-1));
+    mobileElevatorDownButton.addEventListener("click", () => moveHideoutElevator(1));
     hintButton.addEventListener("click", makePlayerHintMove);
     botMoveButton.addEventListener("click", makeBotMove);
     autoPlayToggle.addEventListener("change", scheduleAutoPlay);
@@ -1821,13 +3219,21 @@
     sizeButtons.forEach(button => {
       button.addEventListener("click", () => setBoardSize(Number(button.dataset.sizeChoice)));
     });
+    mobileTabButtons.forEach(button => {
+      button.addEventListener("click", () => setMobileTab(button.dataset.mobileTab));
+    });
     cubeViewer.addEventListener("pointerdown", startCubeDrag);
     cubeViewer.addEventListener("pointermove", moveCubeDrag);
     cubeViewer.addEventListener("pointerup", endCubeDrag);
     cubeViewer.addEventListener("pointercancel", endCubeDrag);
 
     setTheme(currentTheme);
+    setMobileTab(mobileTab);
     startNewGame();
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    }
   </script>
 </body>
 </html>

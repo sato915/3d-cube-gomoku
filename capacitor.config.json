@@ -1,0 +1,8 @@
+{
+  "appId": "com.sato915.cubegames",
+  "appName": "立体ゲーム",
+  "webDir": "www",
+  "server": {
+    "iosScheme": "https"
+  }
+}
