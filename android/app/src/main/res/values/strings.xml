@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">3D Cube Game</string>
+    <string name="title_activity_main">3D Cube Game</string>
+    <string name="package_name">com.sato915.cubegames</string>
+    <string name="custom_url_scheme">com.sato915.cubegames</string>
+</resources>
