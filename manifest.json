@@ -1,6 +1,6 @@
 {
-  "name": "立体ゲームコレクション",
-  "short_name": "立体ゲーム",
+  "name": "3D Cube Games",
+  "short_name": "Cube Games",
   "description": "立体五目並べ、立体マインスイーパ、立体かくれんぼを遊べるPWAです。",
   "start_url": "./index.html",
   "scope": "./",
