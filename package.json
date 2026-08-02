@@ -4,7 +4,7 @@
   "description": "3D cube games packaged as a PWA, iOS app, and Android app.",
   "private": true,
   "scripts": {
-    "prepare:web": "mkdir -p www && cp index.html manifest.json service-worker.js icon-180.svg icon-192.svg icon-512.svg www/",
+    "prepare:web": "mkdir -p www docs && cp index.html privacy.html support.html legal.css legal.js manifest.json service-worker.js icon-180.svg icon-192.svg icon-512.svg www/ && cp index.html privacy.html support.html legal.css legal.js manifest.json service-worker.js icon-180.svg icon-192.svg icon-512.svg docs/",
     "cap:sync": "pnpm run prepare:web && cap sync ios",
     "cap:sync:android": "pnpm run prepare:web && cap sync android",
     "cap:sync:all": "pnpm run prepare:web && cap sync",

@@ -1,0 +1,4985 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070916" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="3D Cube Games" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-180.svg" />
+  <link rel="icon" href="icon-192.svg" />
+  <title>3D Cube Games</title>
+  <style>
+    :root {
+      --bg: #070916;
+      --panel: rgba(13, 18, 38, 0.86);
+      --line: rgba(132, 224, 255, 0.28);
+      --line-strong: rgba(132, 224, 255, 0.62);
+      --text: #f4f8fb;
+      --muted: #9eb1bf;
+      --player: #38e8ff;
+      --bot: #ff557a;
+      --win: #ffd35a;
+      --empty: rgba(255, 255, 255, 0.045);
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.34);
+      --font-rounded: ui-rounded, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-game: "Trebuchet MS", "Arial Rounded MT Bold", ui-rounded, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+      --soft-glow: 0 0 10px color-mix(in srgb, var(--player) 48%, transparent), 0 0 24px color-mix(in srgb, var(--player) 24%, transparent);
+      --warm-glow: 0 0 12px color-mix(in srgb, var(--win) 42%, transparent), 0 0 26px color-mix(in srgb, var(--player) 18%, transparent);
+    }
+
+    body[data-theme="minimal"] {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --line: #d7dee8;
+      --line-strong: #9aa8b8;
+      --text: #17202a;
+      --muted: #617080;
+      --player: #1877a6;
+      --bot: #c64762;
+      --win: #c9911d;
+      --empty: #f8fafc;
+      --shadow: 0 14px 34px rgba(31, 42, 55, 0.1);
+    }
+
+    body[data-theme="paper"] {
+      --bg: #fbf6ed;
+      --panel: rgba(255, 252, 246, 0.92);
+      --line: rgba(68, 86, 102, 0.24);
+      --line-strong: rgba(68, 86, 102, 0.48);
+      --text: #27313a;
+      --muted: #6d766f;
+      --player: #287c74;
+      --bot: #b94b4b;
+      --win: #c88b2c;
+      --empty: rgba(255, 255, 255, 0.62);
+      --shadow: 0 18px 40px rgba(88, 68, 43, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: var(--font-rounded);
+      font-feature-settings: "palt";
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background:
+        linear-gradient(135deg, rgba(9, 16, 34, 0.96), rgba(19, 20, 45, 0.95)),
+        repeating-linear-gradient(90deg, rgba(132, 224, 255, 0.045) 0 1px, transparent 1px 56px),
+        repeating-linear-gradient(0deg, rgba(132, 224, 255, 0.035) 0 1px, transparent 1px 56px);
+      display: grid;
+      place-items: center;
+      padding: calc(18px + env(safe-area-inset-top)) 18px 18px;
+    }
+
+    body[data-theme="minimal"] {
+      background:
+        linear-gradient(135deg, #f6f7f9, #edf1f5),
+        repeating-linear-gradient(90deg, rgba(23, 32, 42, 0.035) 0 1px, transparent 1px 64px),
+        repeating-linear-gradient(0deg, rgba(23, 32, 42, 0.028) 0 1px, transparent 1px 64px);
+    }
+
+    body[data-theme="paper"] {
+      background:
+        linear-gradient(135deg, rgba(251, 246, 237, 0.95), rgba(243, 236, 222, 0.95)),
+        repeating-linear-gradient(90deg, rgba(99, 83, 61, 0.04) 0 1px, transparent 1px 54px);
+    }
+
+    body[data-app-mode="battleship"] {
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.82);
+      background:
+        linear-gradient(180deg, rgba(4, 15, 30, 0.96), rgba(10, 31, 54, 0.94)),
+        repeating-linear-gradient(90deg, rgba(132, 224, 255, 0.045) 0 1px, transparent 1px 56px),
+        repeating-linear-gradient(0deg, rgba(132, 224, 255, 0.035) 0 1px, transparent 1px 56px);
+    }
+
+    body[data-app-mode="battleship"] .layer h2,
+    body[data-app-mode="battleship"] .status-text,
+    body[data-app-mode="battleship"] .tagline,
+    body[data-app-mode="battleship"] .history,
+    body[data-app-mode="battleship"] .detail-stat,
+    body[data-app-mode="battleship"] .info p,
+    body[data-app-mode="battleship"] .score span,
+    body[data-app-mode="battleship"] .score strong {
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.42);
+    }
+
+    body[data-theme="minimal"][data-app-mode="battleship"] {
+      --text: #17202a;
+      --muted: #526171;
+    }
+
+    body[data-theme="minimal"][data-app-mode="battleship"] .layer h2,
+    body[data-theme="minimal"][data-app-mode="battleship"] .status-text,
+    body[data-theme="minimal"][data-app-mode="battleship"] .tagline,
+    body[data-theme="minimal"][data-app-mode="battleship"] .history,
+    body[data-theme="minimal"][data-app-mode="battleship"] .detail-stat,
+    body[data-theme="minimal"][data-app-mode="battleship"] .info p,
+    body[data-theme="minimal"][data-app-mode="battleship"] .score span,
+    body[data-theme="minimal"][data-app-mode="battleship"] .score strong {
+      color: #17202a;
+      text-shadow: none;
+    }
+
+    body[data-theme="paper"][data-app-mode="battleship"] {
+      --text: #181818;
+      --muted: #4f4a43;
+    }
+
+    body[data-theme="paper"][data-app-mode="battleship"] .layer h2,
+    body[data-theme="paper"][data-app-mode="battleship"] .status-text,
+    body[data-theme="paper"][data-app-mode="battleship"] .tagline,
+    body[data-theme="paper"][data-app-mode="battleship"] .history,
+    body[data-theme="paper"][data-app-mode="battleship"] .detail-stat,
+    body[data-theme="paper"][data-app-mode="battleship"] .info p,
+    body[data-theme="paper"][data-app-mode="battleship"] .score span,
+    body[data-theme="paper"][data-app-mode="battleship"] .score strong {
+      color: #181818;
+      text-shadow: none;
+    }
+
+    .battleship-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: none;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    body[data-app-mode="battleship"] .battleship-backdrop {
+      display: block;
+    }
+
+    .sea-line {
+      position: absolute;
+      left: -8%;
+      width: 116%;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(132, 224, 255, 0.28), transparent);
+      animation: seaDrift 8s ease-in-out infinite;
+    }
+
+    .sea-line.one {
+      top: 26%;
+    }
+
+    .sea-line.two {
+      top: 40%;
+      animation-delay: -2.8s;
+      opacity: 0.72;
+    }
+
+    .sea-line.three {
+      top: 58%;
+      animation-delay: -5.4s;
+      opacity: 0.5;
+    }
+
+    .lego-battleship {
+      position: absolute;
+      right: max(28px, 5vw);
+      bottom: max(96px, 12vh);
+      width: min(420px, 46vw);
+      height: 180px;
+      opacity: 0.58;
+      perspective: 520px;
+      filter:
+        drop-shadow(0 24px 34px rgba(0, 0, 0, 0.58))
+        drop-shadow(0 0 20px rgba(132, 224, 255, 0.12));
+      animation: shipSway 4.8s ease-in-out infinite;
+      transform-origin: 50% 75%;
+    }
+
+    .lego-battleship::before {
+      content: "";
+      position: absolute;
+      left: 2%;
+      right: 6%;
+      bottom: 9%;
+      height: 12%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(132, 224, 255, 0.36), transparent 70%);
+      filter: blur(2px);
+    }
+
+    .lego-battleship::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      top: 55%;
+      width: 76%;
+      height: 18%;
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-14deg) rotate(-2deg);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .lego-block {
+      position: absolute;
+      border: 1px solid rgba(226, 237, 245, 0.26);
+      border-radius: 3px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent 34%),
+        linear-gradient(145deg, #d6e0e8, #6f7f8d 58%, #26313d);
+      box-shadow:
+        inset -10px -12px 18px rgba(0, 0, 0, 0.34),
+        inset 5px 5px 10px rgba(255, 255, 255, 0.18),
+        0 0 18px rgba(132, 224, 255, 0.08);
+    }
+
+    .lego-block::after {
+      content: "";
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      top: 30%;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.38);
+      box-shadow: 0 9px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .lego-block.hull-a {
+      left: 2%;
+      top: 56%;
+      width: 91%;
+      height: 25%;
+      border-radius: 6px 20px 22px 30px;
+      background:
+        linear-gradient(12deg, transparent 0 52%, rgba(255, 255, 255, 0.16) 53% 61%, transparent 62%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.26), transparent 34%),
+        linear-gradient(180deg, #aeb9c3 0 42%, #687684 43% 72%, #26313d 73% 100%);
+      clip-path: polygon(0 9%, 78% 0, 100% 40%, 91% 100%, 10% 100%);
+      transform: rotateX(10deg) skewX(-4deg);
+      transform-origin: 50% 100%;
+      box-shadow:
+        inset 0 8px 0 rgba(255, 255, 255, 0.18),
+        inset -18px -18px 24px rgba(0, 0, 0, 0.36),
+        0 14px 22px rgba(0, 0, 0, 0.28);
+    }
+
+    .lego-block.hull-b {
+      left: 12%;
+      top: 47%;
+      width: 70%;
+      height: 11%;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(90deg, rgba(20, 28, 38, 0.32) 0 2px, transparent 2px 24px),
+        linear-gradient(12deg, transparent 0 49%, rgba(255, 255, 255, 0.22) 50% 58%, transparent 59%),
+        linear-gradient(180deg, #c8d2dc, #7a8794 74%, #46515e);
+      clip-path: polygon(5% 0, 100% 0, 92% 100%, 0 100%);
+      transform: rotateX(16deg) skewX(-8deg);
+      transform-origin: 50% 100%;
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.2),
+        inset -12px -10px 14px rgba(0, 0, 0, 0.28),
+        0 8px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .lego-block.deck {
+      left: 37%;
+      top: 30%;
+      width: 19%;
+      height: 21%;
+      border-radius: 3px 3px 1px 1px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.26) 0 5px, transparent 5px 11px),
+        linear-gradient(145deg, #dfe7ee, #7d8b98 72%, #3b4652);
+      transform: rotateX(13deg) skewX(-5deg);
+      transform-origin: 50% 100%;
+      box-shadow:
+        -62px 28px 0 -13px #808d9a,
+        70px 30px 0 -13px #808d9a,
+        inset 0 6px 0 rgba(255, 255, 255, 0.2),
+        inset -8px -10px 14px rgba(0, 0, 0, 0.28),
+        0 8px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .lego-block.bridge {
+      left: 42%;
+      top: 12%;
+      width: 15%;
+      height: 22%;
+      border-radius: 2px;
+      background:
+        repeating-linear-gradient(90deg, rgba(240, 250, 255, 0.5) 0 4px, transparent 4px 10px),
+        linear-gradient(145deg, #e7eef4, #7e8d9b 68%, #303b48);
+      clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+      transform: rotateX(10deg) skewX(-3deg);
+      transform-origin: 50% 100%;
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.24),
+        inset -8px -10px 12px rgba(0, 0, 0, 0.28),
+        0 8px 12px rgba(0, 0, 0, 0.24);
+    }
+
+    .lego-block.turret {
+      left: 66%;
+      top: 38%;
+      width: 12%;
+      height: 9%;
+      border-radius: 999px 999px 4px 4px;
+      background: linear-gradient(145deg, #e5edf2, #6f7b89 72%, #333d49);
+      box-shadow:
+        -182px 9px 0 -1px #6f7b89,
+        -86px -3px 0 -1px #7d8996,
+        inset 0 4px 0 rgba(255, 255, 255, 0.24),
+        inset -6px -7px 10px rgba(0, 0, 0, 0.28),
+        0 6px 9px rgba(0, 0, 0, 0.24);
+    }
+
+    .lego-block.turret::before {
+      content: "";
+      position: absolute;
+      right: -116%;
+      top: 38%;
+      width: 132%;
+      height: 16%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d8e0e7, #7a8795);
+      box-shadow:
+        -188px 8px 0 0 #7a8795,
+        -88px -4px 0 0 #87939f,
+        0 0 7px rgba(255, 255, 255, 0.24);
+    }
+
+    .lego-block.bridge::before {
+      content: "";
+      position: absolute;
+      left: 46%;
+      bottom: 100%;
+      width: 2px;
+      height: 42px;
+      background: rgba(230, 247, 255, 0.82);
+      box-shadow:
+        10px 14px 0 -1px rgba(230, 247, 255, 0.7),
+        -18px 20px 0 -1px rgba(230, 247, 255, 0.58);
+    }
+
+    @keyframes shipSway {
+      0%, 100% {
+        transform: translateY(0) rotate(-1.6deg);
+      }
+      50% {
+        transform: translateY(12px) rotate(1.8deg);
+      }
+    }
+
+    @keyframes seaDrift {
+      0%, 100% {
+        transform: translateX(-20px);
+      }
+      50% {
+        transform: translateX(24px);
+      }
+    }
+
+    button {
+      min-height: 44px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(132, 224, 255, 0.1);
+      font-family: var(--font-game);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 10px color-mix(in srgb, var(--player) 26%, transparent);
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: rgba(132, 224, 255, 0.16);
+      box-shadow: var(--soft-glow);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.52;
+      transform: none;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1160px, 100%);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      padding: 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--panel) 42%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--line) 28%, transparent), var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    body[data-theme="minimal"] .app,
+    body[data-theme="paper"] .app {
+      background: color-mix(in srgb, var(--panel) 72%, transparent);
+      backdrop-filter: none;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--panel) 82%, transparent);
+      box-shadow: inset 0 0 20px color-mix(in srgb, var(--player) 7%, transparent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-family: var(--font-game);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: 0.03em;
+      color: transparent;
+      background: linear-gradient(180deg, #ffffff 0%, var(--win) 44%, var(--player) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-stroke: 1px color-mix(in srgb, var(--player) 30%, transparent);
+      text-shadow: var(--warm-glow);
+    }
+
+    body[data-theme="minimal"] h1,
+    body[data-theme="paper"] h1 {
+      color: var(--text);
+      background: none;
+      -webkit-text-stroke: 0;
+      text-shadow: 0 1px 0 color-mix(in srgb, var(--win) 30%, transparent);
+    }
+
+    .tagline {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .score-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(82px, 1fr));
+      gap: 10px;
+      min-width: min(370px, 100%);
+    }
+
+    .score {
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.055);
+      text-align: right;
+    }
+
+    .score span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-family: var(--font-game);
+      font-weight: 800;
+    }
+
+    .score strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--player);
+      font-family: var(--font-game);
+      font-size: 1.25rem;
+      font-weight: 900;
+      text-shadow: var(--soft-glow);
+    }
+
+    .board-panel,
+    .side-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow), inset 0 0 24px rgba(56, 232, 255, 0.05);
+      backdrop-filter: blur(10px);
+    }
+
+    body[data-theme="minimal"] .board-panel,
+    body[data-theme="minimal"] .side-panel,
+    body[data-theme="paper"] .board-panel,
+    body[data-theme="paper"] .side-panel {
+      box-shadow: var(--shadow);
+      backdrop-filter: none;
+    }
+
+    .board-panel {
+      padding: 16px;
+    }
+
+    .status-bar {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .status-text {
+      margin: 0;
+      color: var(--text);
+      font-family: var(--font-rounded);
+      font-weight: 750;
+      line-height: 1.45;
+      text-shadow: 0 0 12px color-mix(in srgb, var(--player) 16%, transparent);
+    }
+
+    .turn-mark {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--player);
+      box-shadow: 0 0 22px var(--player);
+    }
+
+    .turn-mark.bot {
+      background: var(--bot);
+      box-shadow: 0 0 22px var(--bot);
+    }
+
+    .layers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .layer {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .layer h2 {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      letter-spacing: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(var(--board-size), minmax(0, 1fr));
+      gap: clamp(4px, 1vw, 8px);
+      aspect-ratio: 1;
+    }
+
+    .cell {
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      aspect-ratio: 1;
+      border: 1px solid rgba(132, 224, 255, 0.24);
+      border-radius: 8px;
+      background: var(--empty);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.32);
+      display: grid;
+      place-items: center;
+    }
+
+    .cell::before {
+      content: "";
+      width: 54%;
+      height: 54%;
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+
+    .cell.player::before {
+      opacity: 1;
+      transform: scale(1);
+      background: var(--player);
+      box-shadow: 0 0 22px var(--player);
+    }
+
+    .cell.bot::before {
+      opacity: 1;
+      transform: scale(1);
+      background: var(--bot);
+      box-shadow: 0 0 22px var(--bot);
+    }
+
+    body[data-theme="minimal"] .cell.player::before,
+    body[data-theme="paper"] .cell.player::before {
+      border-radius: 50%;
+      background: var(--player);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--player) 22%, transparent);
+    }
+
+    body[data-theme="minimal"] .cell.bot::before,
+    body[data-theme="paper"] .cell.bot::before {
+      border-radius: 22%;
+      background: var(--bot);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--bot) 24%, transparent);
+      transform: scale(0.9) rotate(45deg);
+    }
+
+    .cell.win {
+      border-color: var(--win);
+      background: rgba(255, 211, 90, 0.12);
+      box-shadow: inset 0 0 16px rgba(255, 211, 90, 0.18), 0 0 16px rgba(255, 211, 90, 0.2);
+    }
+
+    .cell.last {
+      outline: 2px solid rgba(255, 255, 255, 0.7);
+      outline-offset: -4px;
+    }
+
+    .cell.revealed {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .cell.revealed::before,
+    .cell.flagged::before,
+    .cell.mine::before {
+      display: none;
+    }
+
+    .cell.flagged {
+      border-color: var(--win);
+      background: rgba(255, 211, 90, 0.16);
+      color: var(--win);
+    }
+
+    .cell.mine {
+      border-color: var(--bot);
+      background: rgba(255, 85, 122, 0.22);
+      color: var(--bot);
+    }
+
+    .cell.hidden-cell {
+      opacity: 0.2;
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .cell.visible-zone {
+      background: rgba(103, 255, 139, 0.1);
+      border-color: rgba(103, 255, 139, 0.28);
+    }
+
+    .cell.obstacle {
+      background: rgba(120, 130, 145, 0.28);
+      border-color: rgba(170, 180, 195, 0.38);
+      color: var(--muted);
+    }
+
+    .cell.elevator {
+      background: rgba(255, 211, 90, 0.13);
+      border-color: rgba(255, 211, 90, 0.48);
+      color: var(--win);
+    }
+
+    .cell.seeker {
+      border-color: var(--player);
+      color: var(--player);
+      box-shadow: inset 0 0 16px color-mix(in srgb, var(--player) 20%, transparent), 0 0 14px color-mix(in srgb, var(--player) 22%, transparent);
+    }
+
+    .cell.hider {
+      border-color: var(--bot);
+      color: var(--bot);
+      box-shadow: inset 0 0 16px color-mix(in srgb, var(--bot) 18%, transparent), 0 0 14px color-mix(in srgb, var(--bot) 18%, transparent);
+    }
+
+    .cell.hideout-current::after {
+      content: "";
+      width: 52%;
+      height: 52%;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 18px currentColor;
+    }
+
+    .cell.hideout-target {
+      outline: 2px dashed var(--win);
+      outline-offset: -6px;
+    }
+
+    .cell.battleship-ship {
+      border-color: rgba(186, 221, 236, 0.8);
+      background:
+        radial-gradient(circle at 50% 52%, rgba(132, 224, 255, 0.18), transparent 58%),
+        rgba(10, 20, 32, 0.58);
+      color: #ffffff;
+      font-size: 1.58rem;
+      font-weight: 800;
+      line-height: 1;
+      text-shadow: 0 2px 7px rgba(0, 0, 0, 0.7);
+      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.32));
+    }
+
+    .cell.battleship-ship::after {
+      content: "";
+      position: absolute;
+      width: 68%;
+      height: 28%;
+      left: 16%;
+      top: 39%;
+      border-radius: 3px 12px 12px 5px;
+      background:
+        linear-gradient(18deg, transparent 0 52%, rgba(255, 255, 255, 0.22) 53% 63%, transparent 64%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0 24%, transparent 25%),
+        linear-gradient(180deg, #aab5bf 0 46%, #5d6a77 47% 75%, #222c38 76% 100%);
+      clip-path: polygon(0 18%, 78% 12%, 100% 45%, 86% 88%, 9% 88%);
+      transform: rotateX(14deg) skewX(-5deg);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.2),
+        inset -8px -8px 10px rgba(0, 0, 0, 0.32),
+        0 6px 9px rgba(0, 0, 0, 0.24),
+        0 0 15px rgba(132, 224, 255, 0.24);
+    }
+
+    .cell.battleship-ship::before {
+      content: "";
+      position: absolute;
+      left: 43%;
+      top: 27%;
+      width: 13%;
+      height: 18%;
+      border-radius: 2px 2px 1px 1px;
+      background: linear-gradient(145deg, #e9f0f5, #768493);
+      box-shadow:
+        18px 12px 0 -5px #8d99a5,
+        -24px 18px 0 -6px #7a8794,
+        24px 20px 0 -8px #dce8ef,
+        inset -4px -5px 7px rgba(0, 0, 0, 0.28),
+        0 5px 7px rgba(0, 0, 0, 0.24);
+    }
+
+    .cell.battleship-hit {
+      border-color: var(--bot);
+      background: color-mix(in srgb, var(--bot) 24%, transparent);
+      color: #ffffff;
+      font-weight: 900;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .cell.battleship-miss {
+      border-color: rgba(170, 180, 195, 0.45);
+      background: rgba(170, 180, 195, 0.12);
+      color: #ffffff;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .cell.battleship-target {
+      outline: 2px dashed var(--win);
+      outline-offset: -6px;
+    }
+
+    .cell.battleship-incoming {
+      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--win) 55%, transparent);
+    }
+
+    .hideout-pass {
+      display: grid;
+      gap: 12px;
+      place-items: center;
+      min-height: 420px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(4, 8, 14, 0.86);
+      text-align: center;
+    }
+
+    .hideout-pass strong {
+      font-size: clamp(1.2rem, 3vw, 2rem);
+    }
+
+    .hideout-pass span {
+      color: var(--muted);
+    }
+
+    .cell-number {
+      font-size: clamp(0.72rem, 2vw, 1.05rem);
+      line-height: 1;
+    }
+
+    .side-panel {
+      padding: 16px;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .primary {
+      grid-column: 1 / -1;
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.48);
+      box-shadow: 0 0 20px rgba(56, 232, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .mode-tabs,
+    .language-tabs,
+    .difficulty-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .difficulty-tabs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .difficulty-tabs[hidden] {
+      display: none;
+    }
+
+    .mode-tab,
+    .language-tab,
+    .difficulty-tab {
+      min-height: 38px;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+      font-size: 0.88rem;
+    }
+
+    .mode-tab.active,
+    .language-tab.active,
+    .difficulty-tab.active {
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
+    }
+
+    .app-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .app-tab {
+      min-height: 38px;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+      font-size: 0.84rem;
+    }
+
+    .app-tab.active {
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
+    }
+
+    .legal-links {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .legal-links h3,
+    .legal-links p {
+      margin: 0;
+    }
+
+    .legal-links p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .settings-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.045);
+      font-weight: 700;
+      text-decoration: none;
+      transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+    }
+
+    .settings-link:hover,
+    .settings-link:focus-visible {
+      border-color: var(--player);
+      background: color-mix(in srgb, var(--player) 10%, transparent);
+      outline: none;
+    }
+
+    .settings-link:active {
+      transform: translateY(1px);
+    }
+
+    .settings-link span:last-child {
+      color: var(--player);
+      font-size: 1.2rem;
+    }
+
+    .theme-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .theme-tab {
+      min-height: 38px;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+      font-size: 0.86rem;
+    }
+
+    .theme-tab.active {
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
+    }
+
+    .size-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .size-tab {
+      min-height: 38px;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+      font-size: 0.88rem;
+    }
+
+    .size-tab.active {
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .toggle input {
+      width: 44px;
+      height: 24px;
+      accent-color: var(--player);
+      cursor: pointer;
+    }
+
+    .cube-viewer {
+      position: relative;
+      height: 330px;
+      margin-top: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018)),
+        radial-gradient(circle at 50% 45%, rgba(56, 232, 255, 0.11), transparent 62%);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      perspective: 720px;
+      user-select: none;
+      contain: layout paint;
+    }
+
+    .cube-reset-button {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      width: 44px;
+      min-height: 44px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 50%;
+      color: var(--text);
+      background: rgba(6, 16, 24, 0.72);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .cube-reset-button svg {
+      width: 21px;
+      height: 21px;
+      pointer-events: none;
+    }
+
+    .cube-reset-button:focus-visible {
+      outline: 2px solid var(--player);
+      outline-offset: 2px;
+    }
+
+    .result-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 28px rgba(56, 232, 255, 0.16);
+    }
+
+    .result-banner.show {
+      display: block;
+      animation: result-pop 420ms ease both;
+    }
+
+    .result-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      font-family: var(--font-game);
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-shadow: var(--warm-glow);
+    }
+
+    .result-banner p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .probability-panel {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .result-banner.show .probability-panel {
+      display: block;
+    }
+
+    .result-banner.no-probability .probability-panel {
+      display: none;
+    }
+
+    .probability-panel h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+
+    .probability-chart {
+      width: 100%;
+      height: 180px;
+      display: block;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    .probability-summary {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .result-banner.win {
+      border-color: var(--player);
+      box-shadow: 0 0 32px color-mix(in srgb, var(--player) 40%, transparent);
+    }
+
+    .result-banner.loss {
+      border-color: var(--bot);
+      box-shadow: 0 0 32px color-mix(in srgb, var(--bot) 42%, transparent);
+    }
+
+    .result-banner.draw {
+      border-color: var(--win);
+      box-shadow: 0 0 28px color-mix(in srgb, var(--win) 34%, transparent);
+    }
+
+    body.result-win .board-panel {
+      animation: panel-win 900ms ease both;
+    }
+
+    body.result-loss .board-panel {
+      animation: panel-loss 900ms ease both;
+    }
+
+    @keyframes result-pop {
+      from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes panel-win {
+      0%, 100% { box-shadow: var(--shadow), 0 0 0 rgba(56, 232, 255, 0); }
+      45% { box-shadow: var(--shadow), 0 0 42px color-mix(in srgb, var(--player) 45%, transparent); }
+    }
+
+    @keyframes panel-loss {
+      0%, 100% { box-shadow: var(--shadow), 0 0 0 rgba(255, 85, 122, 0); }
+      45% { box-shadow: var(--shadow), 0 0 42px color-mix(in srgb, var(--bot) 45%, transparent); }
+    }
+
+    .cube-viewer:active {
+      cursor: grabbing;
+    }
+
+    .cube-floor {
+      position: absolute;
+      left: 50%;
+      top: 61%;
+      width: 210px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(56, 232, 255, 0.13), transparent 66%);
+      transform: translate(-50%, -50%) rotateX(72deg);
+      filter: blur(1px);
+    }
+
+    .cube-scene {
+      --cube-rotate-x: -24deg;
+      --cube-rotate-y: 38deg;
+      --cube-rotate-x-inverse: 24deg;
+      --cube-rotate-y-inverse: -38deg;
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--cube-rotate-x)) rotateY(var(--cube-rotate-y));
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .cube-link,
+    .cube-point {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+    }
+
+    .cube-link {
+      width: 76px;
+      height: 2px;
+      margin-left: -38px;
+      margin-top: -1px;
+      border-radius: 999px;
+      background: rgba(132, 224, 255, 0.28);
+      box-shadow: 0 0 10px rgba(56, 232, 255, 0.15);
+    }
+
+    .cube-link.x {
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px));
+    }
+
+    .cube-link.y {
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px)) rotateZ(90deg);
+    }
+
+    .cube-link.z {
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px)) rotateY(90deg);
+    }
+
+    .cube-link.win {
+      height: 4px;
+      margin-top: -2px;
+      background: rgba(255, 211, 90, 0.92);
+      box-shadow: 0 0 18px rgba(255, 211, 90, 0.72);
+    }
+
+    .cube-point {
+      width: 26px;
+      height: 26px;
+      margin-left: -13px;
+      margin-top: -13px;
+      border-radius: 50%;
+      border: 1px solid rgba(132, 224, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset -7px -8px 12px rgba(0, 0, 0, 0.28),
+        0 0 10px rgba(132, 224, 255, 0.13);
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px));
+    }
+
+    .cube-point.player {
+      background: var(--player);
+      box-shadow:
+        inset -7px -8px 12px rgba(0, 0, 0, 0.24),
+        0 0 18px var(--player);
+    }
+
+    .cube-point.bot {
+      background: var(--bot);
+      box-shadow:
+        inset -7px -8px 12px rgba(0, 0, 0, 0.24),
+        0 0 18px var(--bot);
+    }
+
+    .cube-point.win {
+      border-color: var(--win);
+      outline: 3px solid rgba(255, 211, 90, 0.72);
+      outline-offset: 3px;
+    }
+
+    .cube-point.last {
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+    }
+
+    .cube-axis {
+      position: absolute;
+      min-width: 34px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: right;
+      text-shadow: none;
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px));
+    }
+
+    body[data-theme="minimal"] button,
+    body[data-theme="paper"] button {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.68);
+      box-shadow: none;
+    }
+
+    body[data-theme="minimal"] button:hover,
+    body[data-theme="paper"] button:hover {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    body[data-theme="minimal"] .primary,
+    body[data-theme="minimal"] .app-tab.active,
+    body[data-theme="minimal"] .mode-tab.active,
+    body[data-theme="minimal"] .language-tab.active,
+    body[data-theme="minimal"] .difficulty-tab.active,
+    body[data-theme="minimal"] .theme-tab.active,
+    body[data-theme="minimal"] .size-tab.active,
+    body[data-theme="paper"] .primary,
+    body[data-theme="paper"] .app-tab.active,
+    body[data-theme="paper"] .mode-tab.active,
+    body[data-theme="paper"] .language-tab.active,
+    body[data-theme="paper"] .difficulty-tab.active,
+    body[data-theme="paper"] .theme-tab.active,
+    body[data-theme="paper"] .size-tab.active {
+      color: #ffffff;
+      background: var(--player);
+      border-color: var(--player);
+      box-shadow: none;
+    }
+
+    body[data-theme="minimal"] .score,
+    body[data-theme="minimal"] .status-bar,
+    body[data-theme="minimal"] .layer,
+    body[data-theme="minimal"] .toggle,
+    body[data-theme="minimal"] .app-tabs,
+    body[data-theme="minimal"] .mode-tabs,
+    body[data-theme="minimal"] .language-tabs,
+    body[data-theme="minimal"] .difficulty-tabs,
+    body[data-theme="minimal"] .theme-tabs,
+    body[data-theme="minimal"] .size-tabs,
+    body[data-theme="minimal"] .settings-link,
+    body[data-theme="paper"] .score,
+    body[data-theme="paper"] .status-bar,
+    body[data-theme="paper"] .layer,
+    body[data-theme="paper"] .toggle,
+    body[data-theme="paper"] .app-tabs,
+    body[data-theme="paper"] .mode-tabs,
+    body[data-theme="paper"] .language-tabs,
+    body[data-theme="paper"] .difficulty-tabs,
+    body[data-theme="paper"] .theme-tabs,
+    body[data-theme="paper"] .size-tabs,
+    body[data-theme="paper"] .settings-link {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.66);
+    }
+
+    body[data-theme="minimal"] .cell,
+    body[data-theme="paper"] .cell {
+      border-color: var(--line);
+      background: var(--empty);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+    }
+
+    body[data-theme="minimal"] .cell.revealed,
+    body[data-theme="paper"] .cell.revealed {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    body[data-theme="minimal"] .cube-viewer,
+    body[data-theme="paper"] .cube-viewer {
+      border-color: var(--line);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.46)),
+        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--player) 13%, transparent), transparent 62%);
+    }
+
+    body[data-theme="minimal"] .cube-link,
+    body[data-theme="paper"] .cube-link {
+      background: color-mix(in srgb, var(--muted) 54%, transparent);
+      box-shadow: none;
+    }
+
+    body[data-theme="minimal"] .cube-point,
+    body[data-theme="paper"] .cube-point {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: inset -5px -6px 10px rgba(31, 42, 55, 0.12);
+    }
+
+    body[data-theme="minimal"] .cube-point.player,
+    body[data-theme="paper"] .cube-point.player {
+      border-color: color-mix(in srgb, var(--player) 74%, #ffffff);
+      border-radius: 50%;
+      background: var(--player);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--player) 18%, transparent);
+    }
+
+    body[data-theme="minimal"] .cube-point.bot,
+    body[data-theme="paper"] .cube-point.bot {
+      border-color: color-mix(in srgb, var(--bot) 78%, #ffffff);
+      border-radius: 8px;
+      background: var(--bot);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--bot) 20%, transparent);
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px)) rotateZ(45deg);
+    }
+
+    body[data-theme="minimal"] .cube-floor,
+    body[data-theme="paper"] .cube-floor {
+      background: radial-gradient(ellipse, color-mix(in srgb, var(--player) 12%, transparent), transparent 68%);
+    }
+
+    body[data-theme="minimal"] .probability-chart,
+    body[data-theme="paper"] .probability-chart {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    .cube-point {
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.16) 18%, rgba(255, 255, 255, 0.05) 40%, rgba(6, 10, 18, 0.2) 72%),
+        rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset -8px -9px 12px rgba(0, 0, 0, 0.34),
+        inset 5px 5px 8px rgba(255, 255, 255, 0.16),
+        0 10px 16px rgba(0, 0, 0, 0.24),
+        0 0 12px rgba(132, 224, 255, 0.16);
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px))
+        rotateY(var(--cube-rotate-y-inverse))
+        rotateX(var(--cube-rotate-x-inverse));
+    }
+
+    .cube-point.player {
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.95), color-mix(in srgb, var(--player) 52%, #ffffff) 18%, var(--player) 54%, color-mix(in srgb, var(--player) 56%, #000000) 100%);
+      box-shadow:
+        inset -8px -10px 14px rgba(0, 0, 0, 0.28),
+        inset 5px 5px 8px rgba(255, 255, 255, 0.28),
+        0 12px 18px rgba(0, 0, 0, 0.28),
+        0 0 22px color-mix(in srgb, var(--player) 72%, transparent);
+    }
+
+    .cube-point.bot,
+    body[data-theme="minimal"] .cube-point.bot,
+    body[data-theme="paper"] .cube-point.bot {
+      border-radius: 7px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.5), transparent 30%),
+        linear-gradient(145deg, color-mix(in srgb, var(--bot) 82%, #ffffff), var(--bot) 48%, color-mix(in srgb, var(--bot) 66%, #000000));
+      box-shadow:
+        inset -8px -9px 10px rgba(0, 0, 0, 0.28),
+        inset 5px 5px 7px rgba(255, 255, 255, 0.24),
+        0 12px 18px rgba(0, 0, 0, 0.3),
+        0 0 18px color-mix(in srgb, var(--bot) 54%, transparent);
+      transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), calc(var(--z) * 1px))
+        rotateY(var(--cube-rotate-y-inverse))
+        rotateX(var(--cube-rotate-x-inverse))
+        rotateZ(45deg);
+    }
+
+    .cube-point.bot::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 4px;
+      border-top: 2px solid rgba(255, 255, 255, 0.32);
+      border-left: 2px solid rgba(255, 255, 255, 0.18);
+      border-right: 2px solid rgba(0, 0, 0, 0.16);
+      border-bottom: 2px solid rgba(0, 0, 0, 0.18);
+      pointer-events: none;
+    }
+
+    .cube-point.safe {
+      border-color: color-mix(in srgb, var(--green, #67ff8b) 45%, var(--line));
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.82), rgba(103, 255, 139, 0.36) 28%, rgba(103, 255, 139, 0.14) 100%);
+    }
+
+    .cube-number {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #061018;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.82);
+      transform: translateZ(3px);
+      pointer-events: none;
+    }
+
+    .cube-point.zero .cube-number {
+      color: rgba(6, 16, 24, 0.58);
+      font-size: 0.66rem;
+    }
+
+    .cube-point.last .cube-number {
+      font-size: 0.84rem;
+    }
+
+    body[data-theme="minimal"] .cube-number,
+    body[data-theme="paper"] .cube-number {
+      color: #111827;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.74);
+    }
+
+    .cube-point.flagged {
+      border-radius: 6px;
+      border-color: var(--win);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.64), transparent 28%),
+        linear-gradient(145deg, var(--win), color-mix(in srgb, var(--win) 55%, #000000));
+    }
+
+    .cube-point.mine-revealed {
+      border-radius: 8px;
+      border-color: var(--bot);
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), var(--bot) 32%, color-mix(in srgb, var(--bot) 58%, #000000) 100%);
+      box-shadow:
+        inset -8px -10px 12px rgba(0, 0, 0, 0.32),
+        0 0 22px color-mix(in srgb, var(--bot) 70%, transparent);
+    }
+
+    .cube-point.hideout-hidden {
+      opacity: 0.22;
+      background: rgba(255, 255, 255, 0.055);
+      box-shadow: inset -5px -6px 9px rgba(0, 0, 0, 0.22);
+    }
+
+    .cube-point.hideout-visible {
+      border-color: rgba(103, 255, 139, 0.46);
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.76), rgba(103, 255, 139, 0.22) 32%, rgba(103, 255, 139, 0.08) 100%);
+    }
+
+    .cube-point.hideout-elevator {
+      border-radius: 5px;
+      border-color: rgba(255, 226, 127, 0.82);
+      background:
+        linear-gradient(90deg, transparent 48%, rgba(48, 38, 12, 0.42) 49% 51%, transparent 52%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.72), transparent 26%),
+        linear-gradient(180deg, #ffe9a3 0 18%, #d3a836 19% 62%, #6f5315 63% 100%);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.34),
+        inset -7px -8px 10px rgba(0, 0, 0, 0.36),
+        inset 7px 0 0 rgba(255, 255, 255, 0.1),
+        0 9px 13px rgba(0, 0, 0, 0.28),
+        0 0 18px rgba(255, 211, 90, 0.42);
+      opacity: 1;
+    }
+
+    .cube-point.hideout-elevator::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      top: 7px;
+      bottom: 4px;
+      border-radius: 2px;
+      border: 1px solid rgba(42, 31, 9, 0.38);
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 45%, rgba(40, 30, 10, 0.38) 46% 54%, rgba(0, 0, 0, 0.14) 55% 100%),
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0 2px, transparent 2px 6px);
+      box-shadow: inset -3px -4px 5px rgba(0, 0, 0, 0.26);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cube-point.hideout-elevator::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 3px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 250, 210, 0.92);
+      box-shadow: 0 0 8px rgba(255, 230, 126, 0.82);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .cube-point.hideout-obstacle {
+      border-radius: 4px;
+      border-color: rgba(190, 200, 214, 0.62);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.38), transparent 29%),
+        repeating-linear-gradient(0deg, transparent 0 8px, rgba(18, 24, 32, 0.24) 8px 10px),
+        linear-gradient(145deg, #aab3bf 0 44%, #687482 45% 70%, #323c49 71% 100%);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.18),
+        inset -8px -9px 10px rgba(0, 0, 0, 0.38),
+        0 10px 15px rgba(0, 0, 0, 0.3),
+        0 0 10px rgba(170, 190, 210, 0.16);
+      opacity: 1;
+    }
+
+    .cube-point.hideout-obstacle::before {
+      content: "";
+      position: absolute;
+      inset: 5px 4px 4px;
+      border-radius: 2px;
+      background:
+        linear-gradient(132deg, transparent 0 38%, rgba(36, 44, 54, 0.64) 39% 44%, transparent 45%),
+        linear-gradient(28deg, transparent 0 58%, rgba(255, 255, 255, 0.16) 59% 64%, transparent 65%);
+      box-shadow:
+        -3px 2px 0 -1px rgba(40, 48, 58, 0.44),
+        5px -2px 0 -2px rgba(255, 255, 255, 0.2);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cube-point.hideout-elevator .cube-number,
+    .cube-point.hideout-obstacle .cube-number {
+      z-index: 3;
+      color: #ffffff;
+      font-size: 0.66rem;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.72);
+    }
+
+    .cube-point.battleship-ship {
+      border-radius: 4px 14px 14px 5px;
+      border-color: rgba(186, 221, 236, 0.78);
+      background:
+        linear-gradient(18deg, transparent 0 52%, rgba(255, 255, 255, 0.22) 53% 63%, transparent 64%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.64), transparent 28%),
+        linear-gradient(180deg, #aeb9c3 0 44%, #626f7c 45% 73%, #1f2833 74% 100%);
+      clip-path: polygon(0 18%, 78% 12%, 100% 46%, 84% 86%, 8% 86%);
+      transform: rotateX(12deg) skewX(-5deg);
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.22),
+        inset -7px -8px 10px rgba(0, 0, 0, 0.32),
+        0 7px 10px rgba(0, 0, 0, 0.26);
+      opacity: 1;
+    }
+
+    .cube-point.battleship-hit {
+      border-radius: 50%;
+      border-color: var(--bot);
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.8), var(--bot) 34%, color-mix(in srgb, var(--bot) 55%, #000000) 100%);
+      box-shadow:
+        inset -7px -8px 10px rgba(0, 0, 0, 0.28),
+        0 0 18px color-mix(in srgb, var(--bot) 58%, transparent);
+      opacity: 1;
+    }
+
+    .cube-point.battleship-miss {
+      opacity: 0.62;
+      border-color: rgba(170, 180, 195, 0.55);
+      background: rgba(170, 180, 195, 0.18);
+    }
+
+    .cube-point.battleship-ship .cube-number {
+      color: #ffffff;
+      font-size: 1.18rem;
+      text-shadow: 0 2px 7px rgba(0, 0, 0, 0.72);
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.32));
+    }
+
+    .cube-point.battleship-ship .cube-number::after {
+      content: "";
+      position: absolute;
+      width: 28%;
+      height: 26%;
+      right: 34%;
+      top: 16%;
+      border-radius: 2px 2px 1px 1px;
+      background: linear-gradient(145deg, #edf3f7, #778593);
+      box-shadow:
+        17px 13px 0 -6px rgba(232, 241, 247, 0.92),
+        -18px 16px 0 -7px rgba(125, 137, 150, 0.96),
+        0 0 6px rgba(255, 255, 255, 0.4);
+    }
+
+    body[data-app-mode="battleship"] .cube-number {
+      color: #ffffff;
+      text-shadow: 0 2px 7px rgba(0, 0, 0, 0.72);
+    }
+
+    .cube-viewer.dragging .cube-point,
+    .cube-viewer.dragging .cube-link {
+      box-shadow: none;
+    }
+
+    .info {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .info h3 {
+      margin: 0 0 10px;
+      color: var(--text);
+      font-family: var(--font-game);
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-shadow: 0 0 12px color-mix(in srgb, var(--player) 18%, transparent);
+    }
+
+    .info p,
+    .history {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .detail-stat {
+      margin-bottom: 8px;
+      color: var(--text);
+      font-family: var(--font-game);
+      font-weight: 850;
+      text-shadow: 0 0 10px color-mix(in srgb, var(--win) 18%, transparent);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      color: var(--muted);
+    }
+
+    .legend-chip {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .legend-chip.player {
+      background: var(--player);
+      box-shadow: 0 0 12px var(--player);
+    }
+
+    .legend-chip.bot {
+      background: var(--bot);
+      box-shadow: 0 0 12px var(--bot);
+    }
+
+    .mobile-tabbar {
+      display: none;
+    }
+
+    .mobile-primary-actions {
+      display: none;
+    }
+
+    .mobile-primary-actions[hidden] {
+      display: none;
+    }
+
+    body[data-theme="minimal"] .legend-chip.player,
+    body[data-theme="paper"] .legend-chip.player {
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--player) 18%, transparent);
+    }
+
+    body[data-theme="minimal"] .legend-chip.bot,
+    body[data-theme="paper"] .legend-chip.bot {
+      border-radius: 4px;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--bot) 20%, transparent);
+      transform: rotate(45deg);
+    }
+
+    @media (max-width: 880px) {
+      body {
+        padding: calc(18px + env(safe-area-inset-top)) 12px 12px;
+        align-items: start;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        display: block;
+      }
+
+      .score-strip {
+        min-width: 0;
+        margin-top: 14px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) {
+        --panel: rgba(10, 16, 34, 0.94);
+        --line: rgba(159, 233, 255, 0.36);
+        --line-strong: rgba(173, 238, 255, 0.72);
+        --muted: #c1d3df;
+        --empty: rgba(255, 255, 255, 0.07);
+      }
+
+      body {
+        display: block;
+        min-height: 100svh;
+        padding: calc(34px + env(safe-area-inset-top)) 10px calc(86px + env(safe-area-inset-bottom));
+      }
+
+      .app {
+        gap: 10px;
+        padding: 10px;
+      }
+
+      header {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+      }
+
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) header,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .board-panel,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .side-panel {
+        background: color-mix(in srgb, var(--panel) 92%, #02040c);
+        box-shadow:
+          0 12px 30px rgba(0, 0, 0, 0.42),
+          inset 0 0 22px color-mix(in srgb, var(--player) 9%, transparent);
+      }
+
+      h1 {
+        font-size: 1.72rem;
+        line-height: 1;
+      }
+
+      .tagline {
+        margin-top: 6px;
+        font-size: 0.84rem;
+      }
+
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .tagline,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .history,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .info p,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .score span {
+        color: var(--muted);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      }
+
+      .score-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 0;
+      }
+
+      .score {
+        padding: 8px 9px;
+      }
+
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .score,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .status-bar,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .layer,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .info {
+        border-color: rgba(173, 238, 255, 0.2);
+        background: rgba(255, 255, 255, 0.065);
+      }
+
+      .score strong {
+        font-size: 1.02rem;
+      }
+
+      .board-panel,
+      .side-panel {
+        padding: 10px;
+        border-radius: 8px;
+      }
+
+      .status-bar {
+        min-height: 0;
+        margin-bottom: 10px;
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .status-text {
+        font-size: 0.88rem;
+      }
+
+      .turn-mark {
+        width: 28px;
+        height: 28px;
+      }
+
+      .layers {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .layer {
+        padding: 9px;
+      }
+
+      .layer h2 {
+        margin-bottom: 7px;
+        font-size: 0.82rem;
+      }
+
+      .grid {
+        gap: 4px;
+      }
+
+      .cell {
+        border-radius: 7px;
+      }
+
+      .status-bar {
+        align-items: start;
+      }
+
+      .cube-viewer {
+        height: min(62svh, 460px);
+        margin-top: 0;
+      }
+
+      .side-panel {
+        display: grid;
+        gap: 10px;
+      }
+
+      .side-panel > * {
+        margin-top: 0;
+      }
+
+      .app-tabs,
+      .mode-tabs,
+      .language-tabs,
+      .difficulty-tabs,
+      .theme-tabs,
+      .size-tabs {
+        margin-top: 0;
+        gap: 6px;
+        padding: 5px;
+      }
+
+      .app-tab,
+      .mode-tab,
+      .language-tab,
+      .difficulty-tab,
+      .theme-tab,
+      .size-tab {
+        min-height: 44px;
+        font-size: 0.72rem;
+      }
+
+      .control-grid {
+        gap: 8px;
+      }
+
+      .toggle {
+        margin-top: 0;
+      }
+
+      .info {
+        margin-top: 0;
+        padding-top: 12px;
+      }
+
+      .mobile-primary-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .mobile-primary-actions:empty {
+        display: none;
+      }
+
+      body[data-mobile-tab="board"] .side-panel {
+        display: none;
+      }
+
+      body[data-mobile-tab="cube"] .board-panel {
+        display: none;
+      }
+
+      body[data-mobile-tab="cube"] .side-panel > :not(.cube-viewer) {
+        display: none;
+      }
+
+      body[data-mobile-tab="game"] .board-panel {
+        display: none;
+      }
+
+      body[data-mobile-tab="game"] .cube-viewer {
+        display: none;
+      }
+
+      body[data-mobile-tab="game"] .side-panel > :not(.app-tabs) {
+        display: none;
+      }
+
+      body[data-mobile-tab="settings"] .board-panel {
+        display: none;
+      }
+
+      body[data-mobile-tab="settings"] .cube-viewer {
+        display: none;
+      }
+
+      body[data-mobile-tab="settings"] .app-tabs {
+        display: none;
+      }
+
+      .hideout-pass {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        min-height: 100svh;
+        padding-top: calc(24px + env(safe-area-inset-top));
+        border: 0;
+        border-radius: 0;
+        background: rgba(4, 8, 14, 0.96);
+      }
+
+      .lego-battleship {
+        right: -28px;
+        bottom: 118px;
+        width: 280px;
+        height: 126px;
+        opacity: 0.22;
+      }
+
+      .sea-line.one {
+        top: 20%;
+      }
+
+      .sea-line.two {
+        top: 34%;
+      }
+
+      .sea-line.three {
+        top: 50%;
+      }
+
+      .mobile-tabbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        background: color-mix(in srgb, var(--panel) 94%, #000000);
+        backdrop-filter: blur(16px);
+      }
+
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .mobile-tabbar {
+        border-top-color: rgba(173, 238, 255, 0.34);
+        background: rgba(6, 10, 24, 0.96);
+        box-shadow: 0 -12px 26px rgba(0, 0, 0, 0.38);
+      }
+
+      .mobile-tab {
+        min-height: 52px;
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+        font-family: var(--font-game);
+        font-size: 0.76rem;
+        font-weight: 850;
+      }
+
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .mobile-tab {
+        color: #dcefff;
+      }
+
+      .mobile-tab.active {
+        color: #061018;
+        background: var(--player);
+        border-color: var(--player);
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
+      }
+
+      html.native-ios-tabs body {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      }
+    }
+
+    html.native-ios-tabs .mobile-tabbar {
+      display: none;
+    }
+
+    html.native-ios-tabs body[data-mobile-tab="board"] .side-panel,
+    html.native-ios-tabs body[data-mobile-tab="cube"] .board-panel,
+    html.native-ios-tabs body[data-mobile-tab="game"] .board-panel,
+    html.native-ios-tabs body[data-mobile-tab="settings"] .board-panel {
+      display: none;
+    }
+
+    html.native-ios-tabs body[data-mobile-tab="cube"] .side-panel > :not(.cube-viewer),
+    html.native-ios-tabs body[data-mobile-tab="game"] .side-panel > :not(.app-tabs) {
+      display: none;
+    }
+
+    html.native-ios-tabs body[data-mobile-tab="game"] .cube-viewer,
+    html.native-ios-tabs body[data-mobile-tab="settings"] .cube-viewer,
+    html.native-ios-tabs body[data-mobile-tab="settings"] .app-tabs {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="battleship-backdrop" aria-hidden="true">
+    <span class="sea-line one"></span>
+    <span class="sea-line two"></span>
+    <span class="sea-line three"></span>
+    <div class="lego-battleship">
+      <span class="lego-block hull-a"></span>
+      <span class="lego-block hull-b"></span>
+      <span class="lego-block deck"></span>
+      <span class="lego-block bridge"></span>
+      <span class="lego-block turret"></span>
+    </div>
+  </div>
+  <main class="app">
+    <header>
+      <div>
+        <h1>3D Cube Games</h1>
+        <p id="tagline" class="tagline">3×3×3の立方体を3つの断面で操作します。直線に3つそろえると勝利です。</p>
+      </div>
+      <section class="score-strip" aria-label="対戦成績">
+        <div class="score">
+          <span id="playerWinsLabel">あなた</span>
+          <strong id="playerWins">0</strong>
+        </div>
+        <div class="score">
+          <span id="botWinsLabel">Bot</span>
+          <strong id="botWins">0</strong>
+        </div>
+        <div class="score">
+          <span>手数</span>
+          <strong id="moveCount">0</strong>
+        </div>
+      </section>
+    </header>
+
+    <section class="board-panel" aria-label="3層の盤面">
+      <div class="status-bar">
+        <p id="statusText" class="status-text">あなたの番です。空いているマスをタップしてください。</p>
+        <span id="turnMark" class="turn-mark" aria-hidden="true"></span>
+      </div>
+
+      <div id="resultBanner" class="result-banner" aria-live="polite">
+        <strong id="resultTitle"></strong>
+        <p id="resultMessage"></p>
+        <div class="probability-panel">
+          <h3 id="probabilityTitle">勝利確率の推移</h3>
+          <canvas id="probabilityChart" class="probability-chart" width="640" height="220"></canvas>
+          <div id="probabilitySummary" class="probability-summary"></div>
+        </div>
+      </div>
+
+      <div id="mobilePrimaryActions" class="mobile-primary-actions" aria-label="主要操作" hidden>
+        <button id="mobileFlagButton" type="button" hidden>旗モード OFF</button>
+        <button id="mobileElevatorUpButton" type="button" hidden>上の階へ</button>
+        <button id="mobileElevatorDownButton" type="button" hidden>下の階へ</button>
+      </div>
+      <div class="layers" id="layers"></div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="app-tabs" role="group" aria-label="ゲーム切替">
+        <button id="gomokuAppButton" class="app-tab active" type="button">五目並べ</button>
+        <button id="minesweeperAppButton" class="app-tab" type="button">マインスイーパ</button>
+        <button id="hideoutAppButton" class="app-tab" type="button">かくれんぼ</button>
+        <button id="battleshipAppButton" class="app-tab" type="button">バトルシップ</button>
+      </div>
+
+      <div class="control-grid">
+        <button id="newGameButton" class="primary">新しい対局</button>
+        <button id="randomFleetButton" type="button" hidden>艦をおまかせ配置</button>
+        <button id="hintButton">おまかせ一手</button>
+        <button id="botMoveButton">Botを動かす</button>
+        <button id="flagButton" hidden>旗モード OFF</button>
+        <button id="elevatorUpButton" hidden>上の階へ</button>
+        <button id="elevatorDownButton" hidden>下の階へ</button>
+      </div>
+
+      <div class="mode-tabs" role="group" aria-label="対戦モード">
+        <button id="botModeButton" class="mode-tab active" type="button">Bot対戦</button>
+        <button id="twoPlayerModeButton" class="mode-tab" type="button">2人対戦</button>
+      </div>
+
+      <div id="botDifficultyTabs" class="difficulty-tabs" role="group" aria-label="Bot難易度">
+        <button class="difficulty-tab" type="button" data-bot-difficulty="easy" title="勝てる手もあえて外す、とても弱いBot">イージー</button>
+        <button class="difficulty-tab active" type="button" data-bot-difficulty="normal" title="目の前の勝ちと負けだけを判断するBot">ノーマル</button>
+        <button class="difficulty-tab" type="button" data-bot-difficulty="hard" title="数手先まで読む強いBot">ハード</button>
+      </div>
+
+      <div class="size-tabs" role="group" aria-label="盤面サイズ">
+        <button class="size-tab active" type="button" data-size-choice="3">3×3×3</button>
+        <button class="size-tab" type="button" data-size-choice="5">5×5×5</button>
+      </div>
+
+      <div class="theme-tabs" role="group" aria-label="テーマ">
+        <button class="theme-tab active" type="button" data-theme-choice="neon">ネオン</button>
+        <button class="theme-tab" type="button" data-theme-choice="minimal">ミニマル</button>
+        <button class="theme-tab" type="button" data-theme-choice="paper">ペーパー</button>
+      </div>
+
+      <div class="language-tabs" role="group" aria-label="言語">
+        <button class="language-tab active" type="button" data-language-choice="ja">日本語</button>
+        <button class="language-tab" type="button" data-language-choice="en">English</button>
+      </div>
+
+      <section class="legal-links" aria-labelledby="supportAndPrivacyTitle">
+        <h3 id="supportAndPrivacyTitle">サポートとプライバシー</h3>
+        <a id="privacyPolicyLink" class="settings-link" href="privacy.html?lang=ja">
+          <span>プライバシーポリシー</span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a id="supportLink" class="settings-link" href="support.html?lang=ja">
+          <span>サポート</span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <p id="legalLinksDescription">データの取り扱いと、お困りの場合の連絡方法を確認できます。</p>
+      </section>
+
+      <label class="toggle">
+        <span>自動対戦</span>
+        <input id="autoPlayToggle" type="checkbox" />
+      </label>
+
+      <div class="cube-viewer" id="cubeViewer" aria-label="立体盤面">
+        <button id="cubeResetButton" class="cube-reset-button" type="button" aria-label="向きをリセット" title="向きをリセット" aria-controls="cubeScene">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.34 5.66" />
+            <path d="M20 4v7h-7" />
+          </svg>
+        </button>
+        <div class="cube-floor" aria-hidden="true"></div>
+        <div class="cube-scene" id="cubeScene" aria-hidden="true"></div>
+      </div>
+
+      <section class="info">
+        <h3>コマ</h3>
+        <div class="legend-row"><span class="legend-chip player"></span><span id="playerLegendLabel">あなた</span></div>
+        <div class="legend-row"><span class="legend-chip bot"></span><span id="botLegendLabel">Bot</span></div>
+      </section>
+
+      <section class="info">
+        <h3>ルール</h3>
+        <p id="ruleText">1段目から3段目までの3×3断面にコマを置きます。横、縦、奥行き、斜め、空間斜めなど、立方体内の一直線に3つそろえば勝ちです。</p>
+      </section>
+
+      <section class="info">
+        <h3>詳細</h3>
+        <p id="winRateText" class="detail-stat">勝率: 0%</p>
+        <p id="historyText" class="history">まだ一手も置かれていません。</p>
+      </section>
+    </aside>
+  </main>
+
+  <nav class="mobile-tabbar" aria-label="表示切替">
+    <button id="mobileBoardTab" class="mobile-tab active" type="button" data-mobile-tab="board">盤面</button>
+    <button id="mobileCubeTab" class="mobile-tab" type="button" data-mobile-tab="cube">立体</button>
+    <button id="mobileGameTab" class="mobile-tab" type="button" data-mobile-tab="game">ゲーム</button>
+    <button id="mobileSettingsTab" class="mobile-tab" type="button" data-mobile-tab="settings">設定</button>
+  </nav>
+
+  <script>
+    const layersElement = document.getElementById("layers");
+    const cubeViewer = document.getElementById("cubeViewer");
+    const cubeScene = document.getElementById("cubeScene");
+    const cubeResetButton = document.getElementById("cubeResetButton");
+    const tagline = document.getElementById("tagline");
+    const statusText = document.getElementById("statusText");
+    const resultBanner = document.getElementById("resultBanner");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultMessage = document.getElementById("resultMessage");
+    const probabilityTitle = document.getElementById("probabilityTitle");
+    const probabilityChart = document.getElementById("probabilityChart");
+    const probabilitySummary = document.getElementById("probabilitySummary");
+    const historyText = document.getElementById("historyText");
+    const winRateText = document.getElementById("winRateText");
+    const turnMark = document.getElementById("turnMark");
+    const playerWinsLabel = document.getElementById("playerWinsLabel");
+    const botWinsLabel = document.getElementById("botWinsLabel");
+    const playerLegendLabel = document.getElementById("playerLegendLabel");
+    const botLegendLabel = document.getElementById("botLegendLabel");
+    const playerWinsText = document.getElementById("playerWins");
+    const botWinsText = document.getElementById("botWins");
+    const moveCountText = document.getElementById("moveCount");
+    const autoPlayToggle = document.getElementById("autoPlayToggle");
+    const newGameButton = document.getElementById("newGameButton");
+    const hintButton = document.getElementById("hintButton");
+    const randomFleetButton = document.getElementById("randomFleetButton");
+    const botMoveButton = document.getElementById("botMoveButton");
+    const botModeButton = document.getElementById("botModeButton");
+    const twoPlayerModeButton = document.getElementById("twoPlayerModeButton");
+    const botDifficultyTabs = document.getElementById("botDifficultyTabs");
+    const gomokuAppButton = document.getElementById("gomokuAppButton");
+    const minesweeperAppButton = document.getElementById("minesweeperAppButton");
+    const hideoutAppButton = document.getElementById("hideoutAppButton");
+    const battleshipAppButton = document.getElementById("battleshipAppButton");
+    const flagButton = document.getElementById("flagButton");
+    const elevatorUpButton = document.getElementById("elevatorUpButton");
+    const elevatorDownButton = document.getElementById("elevatorDownButton");
+    const mobilePrimaryActions = document.getElementById("mobilePrimaryActions");
+    const mobileFlagButton = document.getElementById("mobileFlagButton");
+    const mobileElevatorUpButton = document.getElementById("mobileElevatorUpButton");
+    const mobileElevatorDownButton = document.getElementById("mobileElevatorDownButton");
+    const mobileTabButtons = document.querySelectorAll("[data-mobile-tab]");
+    const themeButtons = document.querySelectorAll("[data-theme-choice]");
+    const languageButtons = document.querySelectorAll("[data-language-choice]");
+    const sizeButtons = document.querySelectorAll("[data-size-choice]");
+    const botDifficultyButtons = document.querySelectorAll("[data-bot-difficulty]");
+    const ruleText = document.getElementById("ruleText");
+    const supportAndPrivacyTitle = document.getElementById("supportAndPrivacyTitle");
+    const privacyPolicyLink = document.getElementById("privacyPolicyLink");
+    const supportLink = document.getElementById("supportLink");
+    const legalLinksDescription = document.getElementById("legalLinksDescription");
+
+    const players = {
+      player: { label: "あなた", className: "player" },
+      bot: { label: "Bot", className: "bot" }
+    };
+
+    const themeStorageKey = "cubeGomokuTheme";
+    const sizeStorageKey = "cubeGomokuBoardSize";
+    const botDifficultyStorageKey = "cubeGomokuBotDifficulty";
+    const languageStorageKey = "cubeGamesLanguage";
+    let boardSize = getStoredBoardSize();
+    let winningLines = buildWinningLines();
+    let board;
+    let currentTurn;
+    let gameOver;
+    let lastMove;
+    let winningLine;
+    let playerWins = 0;
+    let botWins = 0;
+    let autoTimer;
+    let gameMode = "bot";
+    let botDifficulty = ["easy", "normal", "hard"].includes(localStorage.getItem(botDifficultyStorageKey))
+      ? localStorage.getItem(botDifficultyStorageKey)
+      : "normal";
+    let outcome = null;
+    let hintsLeft = { player: 5, bot: 5 };
+    let probabilityHistory = [];
+    let currentTheme = localStorage.getItem(themeStorageKey) || "neon";
+    const requestedLanguage = new URLSearchParams(location.search).get("lang");
+    let currentLanguage = ["ja", "en"].includes(requestedLanguage)
+      ? requestedLanguage
+      : (["ja", "en"].includes(localStorage.getItem(languageStorageKey))
+        ? localStorage.getItem(languageStorageKey)
+        : "ja");
+    const defaultCubeRotation = Object.freeze({ x: -24, y: 38 });
+    let cubeRotation = { ...defaultCubeRotation };
+    let cubeDrag = null;
+    let cubeRotationFrame = null;
+    let appMode = "gomoku";
+    let mineBoard = [];
+    let mineStarted = false;
+    let mineCount = 0;
+    let flagMode = false;
+    let hideout = null;
+    let battleship = null;
+    let hideoutTimer = null;
+    let hideoutPassTimer = null;
+    let hideoutPassSeconds = 0;
+    const requestedMobileTab = new URLSearchParams(location.search).get("tab");
+    let mobileTab = ["board", "cube", "game", "settings"].includes(requestedMobileTab)
+      ? requestedMobileTab
+      : "board";
+
+    const nativeHaptics = (() => {
+      const capacitor = window.Capacitor;
+      if (!capacitor?.isNativePlatform?.()) {
+        return null;
+      }
+
+      return capacitor.Plugins?.Haptics || capacitor.registerPlugin?.("Haptics") || null;
+    })();
+
+    const haptics = {
+      async run(method, options, fallbackPattern) {
+        try {
+          if (nativeHaptics?.[method]) {
+            await nativeHaptics[method](options);
+          } else if (navigator.vibrate) {
+            navigator.vibrate(fallbackPattern);
+          }
+        } catch (_error) {
+          // Haptics are optional: unsupported devices should never block gameplay.
+        }
+      },
+      impact(style = "LIGHT") {
+        const patterns = { LIGHT: 20, MEDIUM: 40, HEAVY: 65 };
+        return this.run("impact", { style }, patterns[style] || patterns.LIGHT);
+      },
+      notification(type = "SUCCESS") {
+        const patterns = {
+          SUCCESS: [35, 65, 20],
+          WARNING: [30, 45, 30],
+          ERROR: [55, 45, 75]
+        };
+        return this.run("notification", { type }, patterns[type] || patterns.SUCCESS);
+      },
+      async selection() {
+        if (!nativeHaptics) {
+          return this.run("impact", { style: "LIGHT" }, 15);
+        }
+
+        try {
+          await nativeHaptics.selectionStart();
+          await nativeHaptics.selectionChanged();
+          await nativeHaptics.selectionEnd();
+        } catch (_error) {
+          // Keep UI controls responsive if haptics are unavailable.
+        }
+      }
+    };
+
+    const uiText = {
+      ja: {
+        scoreMoves: "手数",
+        appGomoku: "五目並べ",
+        appMinesweeper: "マインスイーパ",
+        appHideout: "かくれんぼ",
+        appBattleship: "バトルシップ",
+        newGame: "新しい対局",
+        randomFleet: "艦をおまかせ配置",
+        hint: "おまかせ一手",
+        botMove: "Botを動かす",
+        flagOff: "旗モード OFF",
+        flagOn: "旗モード ON",
+        upFloor: "上の階へ",
+        downFloor: "下の階へ",
+        botMode: "Bot対戦",
+        twoPlayerMode: "2人対戦",
+        easy: "イージー",
+        normal: "ノーマル",
+        hard: "ハード",
+        neon: "ネオン",
+        minimal: "ミニマル",
+        paper: "ペーパー",
+        autoPlay: "自動対戦",
+        pieces: "コマ",
+        rules: "ルール",
+        details: "詳細",
+        board: "盤面",
+        cube: "立体",
+        resetCube: "向きをリセット",
+        game: "ゲーム",
+        settings: "設定",
+        player: "あなた",
+        bot: "Bot",
+        first: "先手",
+        second: "後手",
+        seeker: "探す側",
+        hider: "隠れる側",
+        mines: "爆弾",
+        flags: "旗",
+        safe: "安全",
+        languageLabel: "言語",
+        supportAndPrivacy: "サポートとプライバシー",
+        privacyPolicy: "プライバシーポリシー",
+        support: "サポート",
+        legalLinksDescription: "データの取り扱いと、お困りの場合の連絡方法を確認できます。"
+      },
+      en: {
+        scoreMoves: "Moves",
+        appGomoku: "3D Gomoku",
+        appMinesweeper: "Minesweeper",
+        appHideout: "Hide and Seek",
+        appBattleship: "Battleship",
+        newGame: "New Game",
+        randomFleet: "Auto-place Ships",
+        hint: "Smart Move",
+        botMove: "Move Bot",
+        flagOff: "Flag Mode OFF",
+        flagOn: "Flag Mode ON",
+        upFloor: "Up Floor",
+        downFloor: "Down Floor",
+        botMode: "Bot Match",
+        twoPlayerMode: "2 Players",
+        easy: "Easy",
+        normal: "Normal",
+        hard: "Hard",
+        neon: "Neon",
+        minimal: "Minimal",
+        paper: "Paper",
+        autoPlay: "Auto Play",
+        pieces: "Pieces",
+        rules: "Rules",
+        details: "Details",
+        board: "Board",
+        cube: "3D",
+        resetCube: "Reset orientation",
+        game: "Game",
+        settings: "Settings",
+        player: "You",
+        bot: "Bot",
+        first: "First",
+        second: "Second",
+        seeker: "Seeker",
+        hider: "Hider",
+        mines: "Mines",
+        flags: "Flags",
+        safe: "Safe",
+        languageLabel: "Language",
+        supportAndPrivacy: "Support & Privacy",
+        privacyPolicy: "Privacy Policy",
+        support: "Support",
+        legalLinksDescription: "Learn how data is handled and how to get help."
+      }
+    };
+
+    function text(key) {
+      return uiText[currentLanguage][key] || uiText.ja[key] || key;
+    }
+
+    function isEnglish() {
+      return currentLanguage === "en";
+    }
+
+    function syncNativeTabBar() {
+      const nativeTabs = window.webkit?.messageHandlers?.nativeTabs;
+      if (!window.__nativeIOSTabs || !nativeTabs) {
+        return;
+      }
+
+      nativeTabs.postMessage({
+        selected: mobileTab,
+        titles: [text("board"), text("cube"), text("game"), text("settings")]
+      });
+    }
+
+    function applyLanguageChrome() {
+      document.documentElement.lang = currentLanguage;
+      document.querySelector(".score:nth-child(3) span").textContent = text("scoreMoves");
+      document.querySelector(".score-strip").setAttribute("aria-label", isEnglish() ? "Match stats" : "対戦成績");
+      document.querySelector(".board-panel").setAttribute("aria-label", isEnglish() ? "Layer boards" : "3層の盤面");
+      mobilePrimaryActions.setAttribute("aria-label", isEnglish() ? "Main actions" : "主要操作");
+      document.querySelector(".app-tabs").setAttribute("aria-label", isEnglish() ? "Game selector" : "ゲーム切替");
+      document.querySelector(".mode-tabs").setAttribute("aria-label", isEnglish() ? "Match mode" : "対戦モード");
+      botDifficultyTabs.setAttribute("aria-label", isEnglish() ? "Bot difficulty" : "Bot難易度");
+      document.querySelector(".size-tabs").setAttribute("aria-label", isEnglish() ? "Board size" : "盤面サイズ");
+      document.querySelector(".theme-tabs").setAttribute("aria-label", isEnglish() ? "Theme" : "テーマ");
+      document.querySelector(".language-tabs").setAttribute("aria-label", text("languageLabel"));
+      cubeViewer.setAttribute("aria-label", isEnglish() ? "3D board" : "立体盤面");
+      cubeResetButton.setAttribute("aria-label", text("resetCube"));
+      cubeResetButton.title = text("resetCube");
+      document.querySelector(".mobile-tabbar").setAttribute("aria-label", isEnglish() ? "View switcher" : "表示切替");
+
+      gomokuAppButton.textContent = text("appGomoku");
+      minesweeperAppButton.textContent = text("appMinesweeper");
+      hideoutAppButton.textContent = text("appHideout");
+      battleshipAppButton.textContent = text("appBattleship");
+      newGameButton.textContent = text("newGame");
+      botMoveButton.textContent = text("botMove");
+      botModeButton.textContent = text("botMode");
+      twoPlayerModeButton.textContent = text("twoPlayerMode");
+      elevatorUpButton.textContent = text("upFloor");
+      elevatorDownButton.textContent = text("downFloor");
+      mobileElevatorUpButton.textContent = text("upFloor");
+      mobileElevatorDownButton.textContent = text("downFloor");
+      document.querySelector(".toggle span").textContent = text("autoPlay");
+      document.querySelectorAll(".info h3")[0].textContent = text("pieces");
+      document.querySelectorAll(".info h3")[1].textContent = text("rules");
+      document.querySelectorAll(".info h3")[2].textContent = text("details");
+      document.getElementById("mobileBoardTab").textContent = text("board");
+      document.getElementById("mobileCubeTab").textContent = text("cube");
+      document.getElementById("mobileGameTab").textContent = text("game");
+      document.getElementById("mobileSettingsTab").textContent = text("settings");
+      supportAndPrivacyTitle.textContent = text("supportAndPrivacy");
+      privacyPolicyLink.firstElementChild.textContent = text("privacyPolicy");
+      privacyPolicyLink.href = "privacy.html?lang=" + currentLanguage;
+      supportLink.firstElementChild.textContent = text("support");
+      supportLink.href = "support.html?lang=" + currentLanguage;
+      legalLinksDescription.textContent = text("legalLinksDescription");
+
+      botDifficultyButtons.forEach(button => {
+        button.textContent = text(button.dataset.botDifficulty);
+        const titleMap = {
+          easy: isEnglish() ? "A very weak bot that may miss winning moves." : "勝てる手もあえて外す、とても弱いBot",
+          normal: isEnglish() ? "A bot that checks only immediate wins and threats." : "目の前の勝ちと負けだけを判断するBot",
+          hard: isEnglish() ? "A strong bot that looks several moves ahead." : "数手先まで読む強いBot"
+        };
+        button.title = titleMap[button.dataset.botDifficulty];
+      });
+
+      document.querySelector("[data-theme-choice='neon']").textContent = text("neon");
+      document.querySelector("[data-theme-choice='minimal']").textContent = text("minimal");
+      document.querySelector("[data-theme-choice='paper']").textContent = text("paper");
+      languageButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.languageChoice === currentLanguage);
+      });
+      syncNativeTabBar();
+    }
+
+    function buildWinningLines() {
+      const directions = [];
+      const lines = [];
+
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0 && dz === 0) {
+              continue;
+            }
+
+            if (dx > 0 || (dx === 0 && dy > 0) || (dx === 0 && dy === 0 && dz > 0)) {
+              directions.push({ x: dx, y: dy, z: dz });
+            }
+          }
+        }
+      }
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            directions.forEach(direction => {
+              const line = Array.from({ length: boardSize }, (_, index) => ({
+                x: x + direction.x * index,
+                y: y + direction.y * index,
+                z: z + direction.z * index
+              }));
+
+              if (line.every(isInsideCube)) {
+                lines.push(line);
+              }
+            });
+          }
+        }
+      }
+
+      return lines;
+    }
+
+    function isInsideCube(cell) {
+      return cell.x >= 0 && cell.x < boardSize &&
+        cell.y >= 0 && cell.y < boardSize &&
+        cell.z >= 0 && cell.z < boardSize;
+    }
+
+    function createBoard() {
+      return Array.from({ length: boardSize }, () =>
+        Array.from({ length: boardSize }, () => Array.from({ length: boardSize }, () => ""))
+      );
+    }
+
+    function getStoredBoardSize() {
+      const savedSize = Number(localStorage.getItem(sizeStorageKey));
+      return [3, 5].includes(savedSize) ? savedSize : 3;
+    }
+
+    function restorePlayableBoardSize() {
+      if ([3, 5].includes(boardSize)) {
+        return;
+      }
+
+      boardSize = getStoredBoardSize();
+      winningLines = buildWinningLines();
+    }
+
+    function startNewGame() {
+      clearTimeout(autoTimer);
+      clearInterval(hideoutTimer);
+      clearInterval(hideoutPassTimer);
+      document.body.classList.remove("result-win", "result-loss");
+      gameOver = false;
+      lastMove = null;
+      winningLine = [];
+      outcome = null;
+
+      if (appMode === "battleship") {
+        setupBattleshipGame();
+      } else if (appMode === "hideout") {
+        setupHideoutGame();
+      } else if (appMode === "minesweeper") {
+        setupMinesweeperGame();
+      } else {
+        setupGomokuGame();
+      }
+
+      render();
+
+      if (appMode === "gomoku") {
+        scheduleAutoPlay();
+      }
+    }
+
+    function setupGomokuGame() {
+      restorePlayableBoardSize();
+      board = createBoard();
+      currentTurn = "player";
+      hintsLeft = { player: 5, bot: 5 };
+      probabilityHistory = [{ move: 0, probability: 50 }];
+      historyText.textContent = isEnglish() ? "No moves have been made yet." : "まだ一手も置かれていません。";
+    }
+
+    function setupMinesweeperGame() {
+      restorePlayableBoardSize();
+      board = createBoard();
+      mineBoard = createMineBoard();
+      mineStarted = false;
+      mineCount = getMineCount();
+      flagMode = false;
+      currentTurn = "player";
+      probabilityHistory = [];
+      historyText.textContent = isEnglish() ? "Avoid mines and open safe cells." : "爆弾を避けて、安全なマスを開いてください。";
+    }
+
+    function setupHideoutGame() {
+      boardSize = 5;
+      winningLines = buildWinningLines();
+      board = createBoard();
+      probabilityHistory = [];
+      currentTurn = "hider";
+      hideout = {
+        phase: "hide",
+        activeRole: "hider",
+        hider: { x: 4, y: 4, z: 0 },
+        seeker: { x: 0, y: 0, z: 4 },
+        obstacles: createHideoutObstacles(),
+        elevator: { x: 4, y: 0 },
+        hideSecondsLeft: 10,
+        seekerMovesSinceHider: 0,
+        seekerMoves: 0,
+        hiderMoves: 0,
+        round: 0,
+        passMessage: ""
+      };
+      localStorage.setItem(sizeStorageKey, "5");
+      historyText.textContent = isEnglish() ? "The hider has 10 seconds to choose a hiding place." : "隠れる側は10秒以内に隠れる場所を決めてください。";
+      startHideoutCountdown();
+    }
+
+    function setupBattleshipGame() {
+      boardSize = 4;
+      winningLines = buildWinningLines();
+      board = createBoard();
+      probabilityHistory = [];
+      currentTurn = "player";
+      battleship = {
+        phase: "place",
+        activeRole: "player",
+        nextRole: null,
+        nextPhase: null,
+        shipsToPlace: 4,
+        fleets: {
+          player: [],
+          bot: []
+        },
+        shots: {
+          player: [],
+          bot: []
+        },
+        round: 0,
+        passMessage: ""
+      };
+      historyText.textContent = isEnglish() ? "The first player places 4 ships first. Pass the screen without showing your layout." : "先手から艦を4隻配置します。相手に見られないように交代してください。";
+    }
+
+    function render() {
+      applyLanguageChrome();
+      document.body.dataset.appMode = appMode;
+      document.documentElement.style.setProperty("--board-size", boardSize);
+      layersElement.innerHTML = "";
+      cubeScene.innerHTML = "";
+      resultBanner.className = "result-banner" +
+        (outcome ? " show " + outcome.type : "") +
+        (appMode !== "gomoku" ? " no-probability" : "");
+      resultTitle.textContent = outcome ? outcome.title : "";
+      resultMessage.textContent = outcome ? outcome.message : "";
+
+      if (appMode === "battleship") {
+        tagline.textContent = isEnglish()
+          ? "A 4×4×4 3D Battleship duel. Hide ships, read coordinates, and outguess the other player."
+          : "4×4×4の立体バトルシップです。2人で艦を隠して、座標を読み合います。";
+        ruleText.textContent = isEnglish()
+          ? "First and second players each place 4 ships manually or with auto-place. Then take turns attacking the opponent's coordinates. Hits and misses are saved in your attack log. Hit all 4 enemy ships first to win. The screen is hidden for 3 seconds when turns switch."
+          : "先手と後手がそれぞれ4隻を手動またはおまかせで配置し、その後は交互に相手の座標を攻撃します。命中した場所と外れた場所は自分の攻撃記録として残ります。先に相手の4隻すべてに命中した方の勝利です。交代時は3秒間画面を隠します。";
+      } else if (appMode === "hideout") {
+        tagline.textContent = isEnglish()
+          ? "A 5-floor 3D hide-and-seek game. Take turns as the hider and the seeker."
+          : "5階建ての立体かくれんぼです。隠れる側と探す側を交代で操作します。";
+        ruleText.textContent = isEnglish()
+          ? "The seeker starts from a corner on the 1st floor. The hider chooses a hiding place in the first 10 seconds, then can move once after every 2 seeker moves. You can see a 3×3 area on the same floor. Use elevators in the corner to move between floors."
+          : "探す側は1階の角から開始します。隠れる側は開始10秒で場所を決め、以後は探す側が2回動くごとに1回だけ動けます。見える範囲は同じ階の周囲3×3です。各階の角にあるエレベーターで階を移動できます。";
+      } else if (appMode === "minesweeper") {
+        tagline.textContent = isEnglish()
+          ? "A " + boardSize + "×" + boardSize + "×" + boardSize + " 3D Minesweeper. Open safe cells across " + boardSize + " layers."
+          : boardSize + "×" + boardSize + "×" + boardSize + "の立体マインスイーパです。" + boardSize + "つの断面から安全なマスを開きます。";
+        ruleText.textContent = isEnglish()
+          ? "Numbers show how many mines are in the 26 surrounding directions. Mark suspected mines in flag mode, and open every non-mine cell to clear the game."
+          : "数字は周囲26方向にある爆弾の数です。旗モードで爆弾候補に印を付け、爆弾以外をすべて開くとクリアです。";
+      } else {
+        tagline.textContent = isEnglish()
+          ? "Play a " + boardSize + "×" + boardSize + "×" + boardSize + " cube across " + boardSize + " layers. Connect " + boardSize + " in a straight line to win."
+          : boardSize + "×" + boardSize + "×" + boardSize + "の立方体を" + boardSize + "つの断面で操作します。直線に" + boardSize + "つそろえると勝利です。";
+        const difficultyRule = gameMode === "bot"
+          ? (isEnglish() ? " Bot difficulty can be Easy, Normal, or Hard." : " Bot難易度は、イージー・ノーマル・ハードから選べます。")
+          : "";
+        ruleText.textContent = isEnglish()
+          ? "Place pieces on each " + boardSize + "×" + boardSize + " layer. Win by connecting " + boardSize + " pieces in any straight line: row, column, depth, diagonal, or space diagonal. Smart Move can be used up to 5 times by you in Bot Match, or 5 times each by First and Second in 2 Players." + difficultyRule
+          : "1段目から" + boardSize + "段目までの" + boardSize + "×" + boardSize + "断面にコマを置きます。横、縦、奥行き、斜め、空間斜めなど、立方体内の一直線に" + boardSize + "つそろえば勝ちです。おまかせ一手はBot対戦ではあなたが5回まで、2人対戦では先手と後手がそれぞれ5回まで使えます。" + difficultyRule;
+      }
+
+      if (appMode === "hideout" && hideout?.phase === "pass") {
+        renderPassScreen(hideout.passMessage);
+        updateStatus();
+        updateControls();
+        return;
+      }
+
+      if (appMode === "battleship" && battleship?.phase === "pass") {
+        renderPassScreen(battleship.passMessage);
+        updateStatus();
+        updateControls();
+        return;
+      }
+
+      for (let z = 0; z < boardSize; z++) {
+        const layer = document.createElement("section");
+        layer.className = "layer";
+        layer.innerHTML = "<h2>" + getLayerLabel(z) + "</h2>";
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const cell = document.createElement("button");
+            const owner = board[z][y][x];
+            const position = { x, y, z };
+
+            cell.className = "cell";
+            cell.type = "button";
+            cell.dataset.x = String(x);
+            cell.dataset.y = String(y);
+            cell.dataset.z = String(z);
+            cell.setAttribute("aria-label", getCellAriaLabel(z, y, x));
+
+            if (appMode === "battleship") {
+              configureBattleshipCell(cell, position);
+            } else if (appMode === "hideout") {
+              configureHideoutCell(cell, position);
+            } else if (appMode === "minesweeper") {
+              configureMineCell(cell, position);
+            } else {
+              if (owner) {
+                cell.classList.add(players[owner].className);
+              }
+
+              if (lastMove && samePosition(lastMove, position)) {
+                cell.classList.add("last");
+              }
+
+              if (winningLine.some(winningCell => samePosition(winningCell, position))) {
+                cell.classList.add("win");
+              }
+
+              cell.disabled = gameOver || !isHumanTurn() || Boolean(owner);
+            }
+
+            cell.addEventListener("click", () => handleCellClick(position));
+            cell.addEventListener("contextmenu", event => {
+              event.preventDefault();
+              if (appMode === "minesweeper") {
+                toggleMineFlag(position);
+              }
+            });
+            grid.appendChild(cell);
+          }
+        }
+
+        layer.appendChild(grid);
+        layersElement.appendChild(layer);
+      }
+
+      cubeViewer.hidden = false;
+      renderCube();
+      updateStatus();
+      updateControls();
+      if (outcome && appMode === "gomoku") {
+        requestAnimationFrame(drawProbabilityChart);
+      }
+    }
+
+    function renderCube() {
+      renderCubeLinks();
+      renderCubePoints();
+      renderCubeAxisLabels();
+      updateCubeRotation();
+    }
+
+    function renderCubeLinks() {
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize - 1; x++) {
+            addCubeLinkBetween({ x, y, z }, { x: x + 1, y, z });
+          }
+        }
+      }
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize - 1; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            addCubeLinkBetween({ x, y, z }, { x, y: y + 1, z });
+          }
+        }
+      }
+
+      for (let z = 0; z < boardSize - 1; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            addCubeLinkBetween({ x, y, z }, { x, y, z: z + 1 });
+          }
+        }
+      }
+
+      if (winningLine.length === boardSize) {
+        addCubeLinkBetween(winningLine[0], winningLine[winningLine.length - 1], true);
+      }
+    }
+
+    function addCubeLinkBetween(start, end, isWin = false) {
+      const first = toCubeCoords(start);
+      const last = toCubeCoords(end);
+      const center = {
+        x: (first.x + last.x) / 2,
+        y: (first.y + last.y) / 2,
+        z: (first.z + last.z) / 2
+      };
+      const delta = {
+        x: last.x - first.x,
+        y: last.y - first.y,
+        z: last.z - first.z
+      };
+      const link = document.createElement("span");
+      const length = Math.sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+      const yaw = Math.atan2(delta.z, delta.x) * 180 / Math.PI;
+      const pitch = Math.atan2(delta.y, Math.sqrt(delta.x * delta.x + delta.z * delta.z)) * 180 / Math.PI;
+
+      link.className = "cube-link";
+      link.style.width = length + "px";
+      link.style.marginLeft = -(length / 2) + "px";
+      link.style.transform = "translate3d(" + center.x + "px, " + center.y + "px, " + center.z + "px) rotateY(" + -yaw + "deg) rotateZ(" + pitch + "deg)";
+
+      if (isWin || (winningLine.length && [start, end].every(endpoint =>
+        winningLine.some(winningCell => samePosition(winningCell, endpoint))
+      ))) {
+        link.classList.add("win");
+      }
+
+      cubeScene.appendChild(link);
+    }
+
+    function renderCubePoints() {
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const point = document.createElement("span");
+            const owner = board[z][y][x];
+            const position = { x, y, z };
+            const mineCell = mineBoard[z]?.[y]?.[x];
+
+            point.className = "cube-point";
+            point.title = describePosition(position);
+            const cubePosition = toCubeCoords(position);
+            point.style.setProperty("--x", cubePosition.x);
+            point.style.setProperty("--y", cubePosition.y);
+            point.style.setProperty("--z", cubePosition.z);
+
+            if (appMode === "battleship" && battleship) {
+              configureBattleshipCubePoint(point, position);
+            } else if (appMode === "hideout" && hideout) {
+              configureHideoutCubePoint(point, position);
+            } else if (appMode === "minesweeper" && mineCell) {
+              if (mineCell.revealed && !mineCell.mine) {
+                point.classList.add("safe");
+                if (mineCell.count === 0) {
+                  point.classList.add("zero");
+                }
+                point.title += isEnglish() ? " Nearby mines: " + mineCell.count : " 周囲の爆弾: " + mineCell.count;
+                const number = document.createElement("span");
+                number.className = "cube-number";
+                number.textContent = String(mineCell.count);
+                point.appendChild(number);
+              }
+              if (mineCell.flagged) {
+                point.classList.add("flagged");
+              }
+              if ((gameOver && mineCell.mine) || (mineCell.revealed && mineCell.mine)) {
+                point.classList.add("mine-revealed");
+              }
+            } else if (owner) {
+              point.classList.add(players[owner].className);
+            }
+
+            if (lastMove && samePosition(lastMove, position)) {
+              point.classList.add("last");
+            }
+            if (appMode === "gomoku" && winningLine.some(winningCell => samePosition(winningCell, position))) {
+              point.classList.add("win");
+            }
+            cubeScene.appendChild(point);
+          }
+        }
+      }
+    }
+
+    function configureHideoutCubePoint(point, position) {
+      const activePosition = getHideoutActivePosition();
+      const visible = hideout.phase === "hide" || isHideoutVisible(position, activePosition);
+      const elevator = isHideoutElevator(position);
+      const obstacle = isHideoutObstacle(position);
+      const self = samePosition(position, activePosition);
+
+      point.title = describeFloorPosition(position);
+
+      if (visible || elevator) {
+        point.classList.add("hideout-visible");
+      } else {
+        point.classList.add("hideout-hidden");
+      }
+
+      if (self) {
+        point.classList.add(hideout.activeRole === "seeker" ? "player" : "bot", "last");
+        appendCubeText(point, hideout.activeRole === "seeker" ? (isEnglish() ? "S" : "探") : (isEnglish() ? "H" : "隠"));
+      } else if (elevator) {
+        point.classList.add("hideout-elevator");
+        appendCubeText(point, isEnglish() ? "E" : "昇");
+      } else if (visible && obstacle) {
+        point.classList.add("hideout-obstacle");
+        appendCubeText(point, isEnglish() ? "B" : "障");
+      }
+    }
+
+    function appendCubeText(point, text) {
+      const label = document.createElement("span");
+      label.className = "cube-number";
+      label.textContent = text;
+      point.appendChild(label);
+    }
+
+    function renderCubeAxisLabels() {
+      const labelAnchor = boardSize === 5
+        ? { x: -0.9, z: -0.72 }
+        : { x: -0.25, z: -0.72 };
+
+      Array.from({ length: boardSize }, (_, index) => ({
+        text: getLayerLabel(index),
+        x: labelAnchor.x,
+        y: index,
+        z: labelAnchor.z
+      })).forEach(label => {
+        const element = document.createElement("span");
+        element.className = "cube-axis";
+        element.textContent = label.text;
+        element.style.setProperty("--x", toCubePosition(label.x));
+        element.style.setProperty("--y", toCubePosition(label.y));
+        element.style.setProperty("--z", toCubePosition(label.z));
+        cubeScene.appendChild(element);
+      });
+    }
+
+    function toCubeCoords(position) {
+      return {
+        x: toCubePosition(position.x),
+        y: toCubePosition(position.z),
+        z: toCubePosition(position.y)
+      };
+    }
+
+    function toCubePosition(value, invert = false) {
+      const spacing = boardSize === 5 ? 38 : 76;
+      const center = (boardSize - 1) / 2;
+      const offset = (value - center) * spacing;
+      return invert ? -offset : offset;
+    }
+
+    function updateStatus() {
+      if (appMode === "battleship") {
+        const playerRemaining = battleship ? getBattleshipRemaining("player") : 0;
+        const botRemaining = battleship ? getBattleshipRemaining("bot") : 0;
+        const isPlacing = battleship?.phase === "place";
+        playerWinsLabel.textContent = isPlacing
+          ? (isEnglish() ? "First Placed" : "先手配置")
+          : (isEnglish() ? "First Ships" : "先手残艦");
+        botWinsLabel.textContent = isPlacing
+          ? (isEnglish() ? "Second Placed" : "後手配置")
+          : (isEnglish() ? "Second Ships" : "後手残艦");
+        playerWinsText.textContent = isPlacing ? battleship.fleets.player.length + "/" + battleship.shipsToPlace : String(playerRemaining);
+        botWinsText.textContent = isPlacing ? battleship.fleets.bot.length + "/" + battleship.shipsToPlace : String(botRemaining);
+        moveCountText.textContent = battleship ? String(battleship.round) : "0";
+        playerLegendLabel.textContent = text("first");
+        botLegendLabel.textContent = text("second");
+        turnMark.classList.toggle("bot", battleship?.activeRole === "bot");
+        updateDetailStats(isPlacing
+          ? (isEnglish() ? "Placed: First " : "配置: 先手 ") + playerWinsText.textContent + (isEnglish() ? " / Second " : " / 後手 ") + botWinsText.textContent
+          : (isEnglish() ? "Ships left: First " : "残艦: 先手 ") + playerRemaining + (isEnglish() ? " / Second " : " / 後手 ") + botRemaining);
+
+        if (gameOver) {
+          turnMark.classList.toggle("bot", false);
+          return;
+        }
+
+        if (battleship?.phase === "pass") {
+          statusText.textContent = isEnglish() ? "Switching turns. The screen is hidden until the next player takes over." : "交代中です。次の人が操作するまで画面を隠しています。";
+        } else if (battleship?.phase === "place") {
+          const left = battleship.shipsToPlace - battleship.fleets[battleship.activeRole].length;
+          statusText.textContent = isEnglish()
+            ? getBattleshipRoleLabel(battleship.activeRole) + " is placing ships. Place " + left + " more."
+            : getBattleshipRoleLabel(battleship.activeRole) + "の配置です。艦をあと" + left + "隻置いてください。";
+        } else {
+          statusText.textContent = isEnglish()
+            ? getBattleshipRoleLabel(battleship.activeRole) + " attacks. Tap a coordinate where an enemy ship may be hiding."
+            : getBattleshipRoleLabel(battleship.activeRole) + "の攻撃です。相手の艦がありそうな座標をタップしてください。";
+        }
+        return;
+      }
+
+      if (appMode === "hideout") {
+        playerWinsLabel.textContent = text("seeker");
+        botWinsLabel.textContent = text("hider");
+        playerWinsText.textContent = hideout ? String(hideout.seekerMoves) : "0";
+        botWinsText.textContent = hideout ? String(hideout.hiderMoves) : "0";
+        moveCountText.textContent = hideout ? String(hideout.round) : "0";
+        playerLegendLabel.textContent = text("seeker");
+        botLegendLabel.textContent = text("hider");
+        turnMark.classList.toggle("bot", hideout?.activeRole === "hider");
+        updateDetailStats((isEnglish() ? "Moves: Seeker " : "移動数: 探す側 ") + playerWinsText.textContent + (isEnglish() ? " / Hider " : " / 隠れる側 ") + botWinsText.textContent);
+
+        if (gameOver) {
+          turnMark.classList.toggle("bot", false);
+          return;
+        }
+
+        if (hideout?.phase === "pass") {
+          statusText.textContent = isEnglish() ? "Switching turns. The screen is hidden until the next player takes over." : "交代中です。次の人が操作するまで画面を隠しています。";
+        } else if (hideout?.phase === "hide") {
+          statusText.textContent = isEnglish()
+            ? "Hider setup time. " + hideout.hideSecondsLeft + " seconds left. Choose a hiding place."
+            : "隠れる側の準備時間です。残り" + hideout.hideSecondsLeft + "秒。好きな隠れ場所を選んでください。";
+        } else {
+          const active = getHideoutActivePosition();
+          statusText.textContent = isEnglish()
+            ? getHideoutRoleLabel(hideout.activeRole) + "'s turn. Current position: " + describeFloorPosition(active) + ". Move 1 cell."
+            : getHideoutRoleLabel(hideout.activeRole) + "の番です。現在地: " + describeFloorPosition(active) + "。1マス移動できます。";
+        }
+        return;
+      }
+
+      if (appMode === "minesweeper") {
+        const safeCells = boardSize * boardSize * boardSize - mineCount;
+        const revealedSafeCells = getRevealedSafeCount();
+
+        moveCountText.textContent = String(revealedSafeCells);
+        playerWinsText.textContent = String(mineCount);
+        botWinsText.textContent = String(getFlagCount());
+        playerWinsLabel.textContent = text("mines");
+        botWinsLabel.textContent = text("flags");
+        playerLegendLabel.textContent = text("safe");
+        botLegendLabel.textContent = text("mines");
+        turnMark.classList.toggle("bot", flagMode);
+        updateDetailStats((isEnglish() ? "Progress: safe cells " : "進行: 安全マス ") + revealedSafeCells + " / " + safeCells);
+
+        if (gameOver) {
+          turnMark.classList.toggle("bot", false);
+          return;
+        }
+
+        statusText.textContent = flagMode
+          ? (isEnglish() ? "Flag mode. Mark cells you think contain mines." : "旗モードです。爆弾だと思うマスに印を付けます。")
+          : (isEnglish() ? "Open a cell you think is safe. Safe cells left: " + (safeCells - revealedSafeCells) + "." : "安全だと思うマスを開いてください。残り安全マスは" + (safeCells - revealedSafeCells) + "です。");
+        return;
+      }
+
+      const totalCells = boardSize * boardSize * boardSize;
+      moveCountText.textContent = String(getAvailableMoves().length === 0 ? totalCells : totalCells - getAvailableMoves().length);
+      playerWinsText.textContent = String(playerWins);
+      botWinsText.textContent = String(botWins);
+      playerWinsLabel.textContent = getPlayerLabel("player");
+      botWinsLabel.textContent = getPlayerLabel("bot");
+      playerLegendLabel.textContent = getPlayerLabel("player");
+      botLegendLabel.textContent = getPlayerLabel("bot");
+      turnMark.classList.toggle("bot", currentTurn === "bot");
+      updateDetailStats();
+
+      if (gameOver) {
+        turnMark.classList.toggle("bot", false);
+        return;
+      }
+
+      if (gameMode === "bot" && currentTurn === "bot") {
+        statusText.textContent = isEnglish() ? "Bot (" + getBotDifficultyLabel() + ") is thinking." : "Bot（" + getBotDifficultyLabel() + "）が考えています。";
+      } else {
+        statusText.textContent = isEnglish()
+          ? getPlayerLabel(currentTurn) + "'s turn. Tap an empty cell."
+          : getPlayerLabel(currentTurn) + "の番です。空いているマスをタップしてください。";
+      }
+    }
+
+    function updateDetailStats(customText) {
+      if (customText) {
+        winRateText.textContent = customText;
+        return;
+      }
+
+      const totalGames = playerWins + botWins;
+      const winRate = totalGames === 0 ? 0 : Math.round(playerWins / totalGames * 100);
+
+      winRateText.textContent = isEnglish()
+        ? getPlayerLabel("player") + " win rate: " + winRate + "%"
+        : getPlayerLabel("player") + "の勝率: " + winRate + "%";
+    }
+
+    function updateControls() {
+      gomokuAppButton.classList.toggle("active", appMode === "gomoku");
+      minesweeperAppButton.classList.toggle("active", appMode === "minesweeper");
+      hideoutAppButton.classList.toggle("active", appMode === "hideout");
+      battleshipAppButton.classList.toggle("active", appMode === "battleship");
+      randomFleetButton.hidden = appMode !== "battleship";
+      botDifficultyTabs.hidden = appMode !== "gomoku" || gameMode !== "bot";
+      botDifficultyButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.botDifficulty === botDifficulty);
+      });
+
+      if (appMode === "battleship") {
+        randomFleetButton.disabled = gameOver || !battleship || battleship.phase !== "place";
+        randomFleetButton.textContent = battleship?.phase === "place"
+          ? (isEnglish() ? "Auto-place " + getBattleshipRoleLabel(battleship.activeRole) + " ships" : getBattleshipRoleLabel(battleship.activeRole) + "の艦をおまかせ配置")
+          : text("randomFleet");
+        hintButton.hidden = true;
+        botMoveButton.hidden = true;
+        flagButton.hidden = true;
+        elevatorUpButton.hidden = true;
+        elevatorDownButton.hidden = true;
+        mobileFlagButton.hidden = true;
+        mobileElevatorUpButton.hidden = true;
+        mobileElevatorDownButton.hidden = true;
+        mobilePrimaryActions.hidden = true;
+        botModeButton.disabled = true;
+        twoPlayerModeButton.disabled = true;
+        autoPlayToggle.disabled = true;
+        botModeButton.classList.remove("active");
+        twoPlayerModeButton.classList.add("active");
+        themeButtons.forEach(button => {
+          button.classList.toggle("active", button.dataset.themeChoice === currentTheme);
+        });
+        sizeButtons.forEach(button => {
+          button.classList.toggle("active", false);
+          button.disabled = true;
+        });
+        return;
+      }
+
+      if (appMode === "hideout") {
+        const activePosition = hideout ? getHideoutActivePosition() : { x: 0, y: 0, z: 0 };
+        const canUseElevator = hideout && !gameOver && hideout.phase !== "pass" && isHideoutElevator(activePosition);
+        hintButton.hidden = true;
+        botMoveButton.hidden = true;
+        flagButton.hidden = true;
+        elevatorUpButton.hidden = false;
+        elevatorDownButton.hidden = false;
+        elevatorUpButton.disabled = !canUseElevator || activePosition.z <= 0;
+        elevatorDownButton.disabled = !canUseElevator || activePosition.z >= 4;
+        mobileFlagButton.hidden = true;
+        mobileElevatorUpButton.hidden = false;
+        mobileElevatorDownButton.hidden = false;
+        mobilePrimaryActions.hidden = false;
+        mobileElevatorUpButton.disabled = elevatorUpButton.disabled;
+        mobileElevatorDownButton.disabled = elevatorDownButton.disabled;
+        botModeButton.disabled = true;
+        twoPlayerModeButton.disabled = true;
+        autoPlayToggle.disabled = true;
+        botModeButton.classList.remove("active");
+        twoPlayerModeButton.classList.remove("active");
+        themeButtons.forEach(button => {
+          button.classList.toggle("active", button.dataset.themeChoice === currentTheme);
+        });
+        sizeButtons.forEach(button => {
+          const isFive = Number(button.dataset.sizeChoice) === 5;
+          button.classList.toggle("active", isFive);
+          button.disabled = true;
+        });
+        return;
+      }
+
+      if (appMode === "minesweeper") {
+        hintButton.hidden = true;
+        botMoveButton.hidden = true;
+        flagButton.hidden = false;
+        elevatorUpButton.hidden = true;
+        elevatorDownButton.hidden = true;
+        mobileFlagButton.hidden = false;
+        mobileElevatorUpButton.hidden = true;
+        mobileElevatorDownButton.hidden = true;
+        mobilePrimaryActions.hidden = false;
+        flagButton.textContent = flagMode ? text("flagOn") : text("flagOff");
+        mobileFlagButton.textContent = flagButton.textContent;
+        flagButton.disabled = gameOver;
+        mobileFlagButton.disabled = flagButton.disabled;
+        botModeButton.disabled = true;
+        twoPlayerModeButton.disabled = true;
+        autoPlayToggle.disabled = true;
+        botModeButton.classList.remove("active");
+        twoPlayerModeButton.classList.remove("active");
+        themeButtons.forEach(button => {
+          button.classList.toggle("active", button.dataset.themeChoice === currentTheme);
+        });
+        sizeButtons.forEach(button => {
+          button.classList.toggle("active", Number(button.dataset.sizeChoice) === boardSize);
+          button.disabled = false;
+        });
+        return;
+      }
+
+      const isPlayable = !gameOver && isHumanTurn();
+      const currentHintsLeft = getHintsLeftForCurrentTurn();
+      hintButton.hidden = false;
+      botMoveButton.hidden = false;
+      flagButton.hidden = true;
+      elevatorUpButton.hidden = true;
+      elevatorDownButton.hidden = true;
+      mobileFlagButton.hidden = true;
+      mobileElevatorUpButton.hidden = true;
+      mobileElevatorDownButton.hidden = true;
+      mobilePrimaryActions.hidden = true;
+      hintButton.textContent = isEnglish() ? "Smart Move " + currentHintsLeft + " left" : "おまかせ一手 残り" + currentHintsLeft + "回";
+      hintButton.disabled = !isPlayable || currentHintsLeft <= 0;
+      botMoveButton.disabled = gameOver || gameMode !== "bot" || currentTurn !== "bot";
+      autoPlayToggle.disabled = gameMode !== "bot";
+      botModeButton.disabled = false;
+      twoPlayerModeButton.disabled = false;
+      botModeButton.classList.toggle("active", gameMode === "bot");
+      twoPlayerModeButton.classList.toggle("active", gameMode === "twoPlayer");
+      themeButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.themeChoice === currentTheme);
+      });
+      sizeButtons.forEach(button => {
+        button.classList.toggle("active", Number(button.dataset.sizeChoice) === boardSize);
+        button.disabled = false;
+      });
+    }
+
+    function handleCellClick(position) {
+      if (appMode === "battleship") {
+        handleBattleshipCellClick(position);
+        return;
+      }
+
+      if (appMode === "hideout") {
+        handleHideoutCellClick(position);
+        return;
+      }
+
+      if (appMode === "minesweeper") {
+        handleMineCellClick(position);
+        return;
+      }
+
+      if (!isHumanTurn()) {
+        return;
+      }
+
+      placeMove(position, currentTurn);
+    }
+
+    function renderPassScreen(message) {
+      const pass = document.createElement("div");
+      pass.className = "hideout-pass";
+      pass.innerHTML = isEnglish()
+        ? "<strong>Switching</strong><span>" + message + "</span><span>" + hideoutPassSeconds + " seconds left</span>"
+        : "<strong>交代中</strong><span>" + message + "</span><span>あと " + hideoutPassSeconds + " 秒</span>";
+      layersElement.appendChild(pass);
+      cubeViewer.hidden = true;
+    }
+
+    function configureBattleshipCell(cell, position) {
+      const active = battleship.activeRole;
+      const opponent = getBattleshipOpponent(active);
+      const ownShip = hasBattleshipShip(active, position);
+      const ownShot = getBattleshipShot(active, position);
+      const incomingShot = getBattleshipShot(opponent, position);
+
+      cell.disabled = gameOver || battleship.phase === "pass";
+
+      if (battleship.phase === "place") {
+        if (ownShip) {
+          cell.classList.add("battleship-ship");
+          cell.textContent = "🚢";
+        } else {
+          cell.classList.add("battleship-target");
+        }
+        cell.disabled = cell.disabled || ownShip;
+        return;
+      }
+
+      if (ownShot) {
+        cell.classList.add(ownShot.hit ? "battleship-hit" : "battleship-miss");
+        cell.textContent = ownShot.hit ? (isEnglish() ? "Hit" : "命") : (isEnglish() ? "Miss" : "外");
+        cell.disabled = true;
+      } else if (ownShip) {
+        cell.classList.add("battleship-ship");
+        cell.textContent = "🚢";
+      } else {
+        cell.classList.add("battleship-target");
+      }
+
+      if (incomingShot) {
+        cell.classList.add("battleship-incoming");
+      }
+    }
+
+    function configureBattleshipCubePoint(point, position) {
+      const active = battleship.activeRole;
+      const opponent = getBattleshipOpponent(active);
+      const ownShip = hasBattleshipShip(active, position);
+      const ownShot = getBattleshipShot(active, position);
+      const incomingShot = getBattleshipShot(opponent, position);
+
+      point.title = describeFloorPosition(position);
+
+      if (battleship.phase === "place") {
+        if (ownShip) {
+          point.classList.add("battleship-ship");
+          appendCubeText(point, "🚢");
+        } else {
+          point.classList.add("hideout-hidden");
+        }
+        return;
+      }
+
+      if (ownShot) {
+        point.classList.add(ownShot.hit ? "battleship-hit" : "battleship-miss");
+        appendCubeText(point, ownShot.hit ? (isEnglish() ? "H" : "命") : (isEnglish() ? "M" : "外"));
+      } else if (ownShip) {
+        point.classList.add("battleship-ship");
+        appendCubeText(point, "🚢");
+      } else if (incomingShot) {
+        point.classList.add(incomingShot.hit ? "battleship-hit" : "battleship-miss");
+        appendCubeText(point, incomingShot.hit ? (isEnglish() ? "D" : "被") : (isEnglish() ? "M" : "外"));
+      } else {
+        point.classList.add("hideout-hidden");
+      }
+    }
+
+    function handleBattleshipCellClick(position) {
+      if (gameOver || !battleship || battleship.phase === "pass") {
+        return;
+      }
+
+      const active = battleship.activeRole;
+
+      if (battleship.phase === "place") {
+        if (hasBattleshipShip(active, position)) {
+          return;
+        }
+
+        haptics.impact("LIGHT");
+        battleship.fleets[active].push({ ...position });
+        lastMove = position;
+        const left = battleship.shipsToPlace - battleship.fleets[active].length;
+
+        if (left > 0) {
+          historyText.textContent = isEnglish()
+            ? getBattleshipRoleLabel(active) + " placed a ship. " + left + " ships left."
+            : getBattleshipRoleLabel(active) + "が艦を配置しました。残り" + left + "隻です。";
+          render();
+          return;
+        }
+
+        if (active === "player") {
+          beginBattleshipPass(isEnglish() ? "Switch to Second placement. Keep First's layout hidden." : "後手の配置に交代します。先手の配置を見られないようにしてください。", "bot", "place");
+        } else {
+          beginBattleshipPass(isEnglish() ? "Placement complete. First attacks first." : "配置完了です。先手の攻撃から始めます。", "player", "battle");
+        }
+        return;
+      }
+
+      if (getBattleshipShot(active, position)) {
+        return;
+      }
+
+      const opponent = getBattleshipOpponent(active);
+      const hit = hasBattleshipShip(opponent, position);
+      battleship.shots[active].push({ ...position, hit });
+      battleship.round++;
+      lastMove = position;
+
+      if (hit && getBattleshipRemaining(opponent) === 0) {
+        finishBattleshipGame(active, position);
+        return;
+      }
+
+      haptics.impact(hit ? "HEAVY" : "LIGHT");
+
+      const resultText = hit
+        ? (isEnglish() ? "Hit." : "命中しました。")
+        : (isEnglish() ? "Miss." : "外れました。");
+      historyText.textContent = isEnglish()
+        ? getBattleshipRoleLabel(active) + " attacked " + describeFloorPosition(position) + ": " + (hit ? "hit" : "miss") + "."
+        : getBattleshipRoleLabel(active) + "の攻撃: " + describeFloorPosition(position) + " は" + (hit ? "命中" : "外れ") + "です。";
+      beginBattleshipPass(resultText + " " + (isEnglish() ? "Switch to " + getBattleshipRoleLabel(opponent) + "." : getBattleshipRoleLabel(opponent) + "に交代します。"), opponent, "battle");
+    }
+
+    function autoPlaceBattleshipFleet() {
+      if (gameOver || !battleship || battleship.phase !== "place") {
+        return;
+      }
+
+      const active = battleship.activeRole;
+      const positions = [];
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            positions.push({ x, y, z });
+          }
+        }
+      }
+
+      battleship.fleets[active] = shuffle(positions).slice(0, battleship.shipsToPlace);
+      haptics.impact("MEDIUM");
+      lastMove = battleship.fleets[active][battleship.fleets[active].length - 1];
+      historyText.textContent = isEnglish()
+        ? "Auto-placed 4 ships for " + getBattleshipRoleLabel(active) + "."
+        : getBattleshipRoleLabel(active) + "の艦4隻をおまかせで配置しました。";
+
+      if (active === "player") {
+        beginBattleshipPass(isEnglish() ? "Switch to Second placement. Keep First's layout hidden." : "後手の配置に交代します。先手の配置を見られないようにしてください。", "bot", "place");
+      } else {
+        beginBattleshipPass(isEnglish() ? "Placement complete. First attacks first." : "配置完了です。先手の攻撃から始めます。", "player", "battle");
+      }
+    }
+
+    function beginBattleshipPass(message, nextRole, nextPhase) {
+      clearInterval(hideoutPassTimer);
+      battleship.phase = "pass";
+      battleship.passMessage = message;
+      battleship.nextRole = nextRole;
+      battleship.nextPhase = nextPhase;
+      hideoutPassSeconds = 3;
+      setMobileTab("board", false);
+      render();
+      hideoutPassTimer = setInterval(() => {
+        hideoutPassSeconds--;
+        if (hideoutPassSeconds <= 0) {
+          clearInterval(hideoutPassTimer);
+          battleship.phase = battleship.nextPhase;
+          battleship.activeRole = battleship.nextRole;
+          battleship.nextRole = null;
+          battleship.nextPhase = null;
+          currentTurn = battleship.activeRole;
+        }
+        render();
+      }, 1000);
+    }
+
+    function finishBattleshipGame(winner, position) {
+      gameOver = true;
+      clearInterval(hideoutPassTimer);
+      haptics.notification(winner === "player" ? "SUCCESS" : "ERROR");
+      const winnerLabel = getBattleshipRoleLabel(winner);
+      outcome = {
+        type: winner === "player" ? "win" : "loss",
+        title: isEnglish() ? winnerLabel + " wins" : winnerLabel + "の勝利",
+        message: isEnglish()
+          ? "The attack on " + describeFloorPosition(position) + " hit the final ship."
+          : describeFloorPosition(position) + " への攻撃で最後の艦に命中しました。"
+      };
+      document.body.classList.remove("result-win", "result-loss");
+      document.body.classList.add(winner === "player" ? "result-win" : "result-loss");
+      statusText.textContent = outcome.title + (isEnglish() ? ". " : "。") + outcome.message;
+      historyText.textContent = isEnglish()
+        ? winnerLabel + " found the entire enemy fleet."
+        : winnerLabel + "が相手の艦隊をすべて見つけました。";
+      render();
+    }
+
+    function getBattleshipOpponent(role) {
+      return role === "player" ? "bot" : "player";
+    }
+
+    function getBattleshipRoleLabel(role) {
+      return role === "player" ? text("first") : text("second");
+    }
+
+    function hasBattleshipShip(role, position) {
+      return battleship.fleets[role].some(ship => samePosition(ship, position));
+    }
+
+    function getBattleshipShot(role, position) {
+      return battleship.shots[role].find(shot => samePosition(shot, position));
+    }
+
+    function getBattleshipRemaining(role) {
+      if (!battleship) {
+        return 0;
+      }
+
+      const attacker = getBattleshipOpponent(role);
+      return battleship.fleets[role].filter(ship => {
+        const shot = getBattleshipShot(attacker, ship);
+        return !shot || !shot.hit;
+      }).length;
+    }
+
+    function createHideoutObstacles() {
+      const blocked = new Set([
+        positionKey({ x: 0, y: 0, z: 4 }),
+        positionKey({ x: 4, y: 4, z: 0 })
+      ]);
+      const elevator = { x: 4, y: 0 };
+      for (let z = 0; z < 5; z++) {
+        blocked.add(positionKey({ x: elevator.x, y: elevator.y, z }));
+      }
+
+      const obstacles = [];
+      while (obstacles.length < 10) {
+        const position = {
+          x: Math.floor(Math.random() * 5),
+          y: Math.floor(Math.random() * 5),
+          z: Math.floor(Math.random() * 5)
+        };
+        const key = positionKey(position);
+        if (!blocked.has(key)) {
+          blocked.add(key);
+          obstacles.push(position);
+        }
+      }
+
+      return obstacles;
+    }
+
+    function configureHideoutCell(cell, position) {
+      const activePosition = getHideoutActivePosition();
+      const isSelf = samePosition(position, activePosition);
+      const isObstacle = isHideoutObstacle(position);
+      const isElevator = isHideoutElevator(position);
+      const visible = hideout.phase === "hide" || isHideoutVisible(position, activePosition) || isElevator;
+      const isTarget = canMoveHideoutTo(position);
+
+      cell.disabled = gameOver || hideout.phase === "pass" || !isTarget;
+      cell.classList.add(visible ? "visible-zone" : "hidden-cell");
+
+      if (visible && isObstacle) {
+        cell.classList.add("obstacle");
+        cell.textContent = isEnglish() ? "B" : "障";
+      }
+
+      if (visible && isElevator) {
+        cell.classList.add("elevator");
+        cell.textContent = isEnglish() ? "E" : "昇";
+      }
+
+      if (isSelf) {
+        cell.classList.add("hideout-current", hideout.activeRole === "seeker" ? "seeker" : "hider");
+        cell.textContent = hideout.activeRole === "seeker" ? (isEnglish() ? "S" : "探") : (isEnglish() ? "H" : "隠");
+      } else if (isTarget) {
+        cell.classList.add("hideout-target");
+      }
+    }
+
+    function handleHideoutCellClick(position) {
+      if (gameOver || !hideout || hideout.phase === "pass" || !canMoveHideoutTo(position)) {
+        return;
+      }
+
+      if (hideout.activeRole === "hider") {
+        hideout.hider = { ...position };
+        hideout.hiderMoves++;
+      } else {
+        hideout.seeker = { ...position };
+        hideout.seekerMoves++;
+        hideout.seekerMovesSinceHider++;
+      }
+
+      lastMove = position;
+
+      if (isHideoutFound()) {
+        finishHideoutGame("seeker");
+        return;
+      }
+
+      haptics.impact("LIGHT");
+
+      if (hideout.phase === "hide") {
+        historyText.textContent = isEnglish()
+          ? "Hiding place set to " + describeFloorPosition(position) + ". The seeker takes over after 10 seconds."
+          : "隠れる場所を " + describeFloorPosition(position) + " にしました。10秒経つと探す側に交代します。";
+        render();
+        return;
+      }
+
+      historyText.textContent = isEnglish()
+        ? getHideoutRoleLabel(hideout.activeRole) + " moved to " + describeFloorPosition(position) + "."
+        : getHideoutRoleLabel(hideout.activeRole) + "が " + describeFloorPosition(position) + " へ移動しました。";
+      advanceHideoutTurn();
+    }
+
+    function canMoveHideoutTo(position) {
+      if (!hideout || hideout.phase === "pass") {
+        return false;
+      }
+
+      const activePosition = getHideoutActivePosition();
+      if (isHideoutObstacle(position)) {
+        return false;
+      }
+
+      if (samePosition(position, activePosition)) {
+        return false;
+      }
+
+      if (hideout.phase === "hide" && hideout.activeRole === "hider") {
+        return !samePosition(position, hideout.seeker);
+      }
+
+      const dz = Math.abs(position.z - activePosition.z);
+      const distance = Math.abs(position.x - activePosition.x) + Math.abs(position.y - activePosition.y) + dz;
+      const usesElevator = isHideoutElevator(activePosition) && isHideoutElevator(position) &&
+        position.x === activePosition.x && position.y === activePosition.y && dz === 1;
+
+      if (usesElevator) {
+        return true;
+      }
+
+      return dz === 0 && distance === 1;
+    }
+
+    function advanceHideoutTurn() {
+      if (hideout.activeRole === "hider") {
+        beginHideoutPass(isEnglish() ? "Switch to the seeker. Please look away from the screen." : "探す側に交代します。画面から目を離してください。", "seeker");
+        return;
+      }
+
+      if (hideout.seekerMovesSinceHider >= 2) {
+        hideout.seekerMovesSinceHider = 0;
+        beginHideoutPass(isEnglish() ? "Switch to the hider. Please look away from the screen." : "隠れる側に交代します。画面から目を離してください。", "hider");
+      } else {
+        hideout.round++;
+        render();
+      }
+    }
+
+    function beginHideoutPass(message, nextRole) {
+      clearInterval(hideoutPassTimer);
+      hideout.phase = "pass";
+      hideout.passMessage = message;
+      hideout.nextRole = nextRole;
+      hideoutPassSeconds = 3;
+      setMobileTab("board", false);
+      render();
+      hideoutPassTimer = setInterval(() => {
+        hideoutPassSeconds--;
+        if (hideoutPassSeconds <= 0) {
+          clearInterval(hideoutPassTimer);
+          hideout.phase = "play";
+          hideout.activeRole = hideout.nextRole;
+          hideout.nextRole = null;
+          hideout.round++;
+        }
+        render();
+      }, 1000);
+    }
+
+    function startHideoutCountdown() {
+      clearInterval(hideoutTimer);
+      hideoutTimer = setInterval(() => {
+        if (!hideout || hideout.phase !== "hide") {
+          clearInterval(hideoutTimer);
+          return;
+        }
+
+        hideout.hideSecondsLeft--;
+        if (hideout.hideSecondsLeft <= 0) {
+          clearInterval(hideoutTimer);
+          beginHideoutPass(isEnglish() ? "Switch to the seeker. Please look away from the screen." : "探す側に交代します。画面から目を離してください。", "seeker");
+        } else {
+          render();
+        }
+      }, 1000);
+    }
+
+    function moveHideoutElevator(direction) {
+      if (!hideout || gameOver || hideout.phase === "pass") {
+        return;
+      }
+
+      const activePosition = getHideoutActivePosition();
+      const next = { ...activePosition, z: activePosition.z + direction };
+      if (isInsideCube(next) && canMoveHideoutTo(next)) {
+        handleHideoutCellClick(next);
+      }
+    }
+
+    function getHideoutActivePosition() {
+      return hideout.activeRole === "seeker" ? hideout.seeker : hideout.hider;
+    }
+
+    function isHideoutVisible(position, activePosition) {
+      return position.z === activePosition.z &&
+        Math.abs(position.x - activePosition.x) <= 1 &&
+        Math.abs(position.y - activePosition.y) <= 1;
+    }
+
+    function isHideoutObstacle(position) {
+      return hideout.obstacles.some(obstacle => samePosition(obstacle, position));
+    }
+
+    function isHideoutElevator(position) {
+      return position.x === hideout.elevator.x && position.y === hideout.elevator.y;
+    }
+
+    function isHideoutFound() {
+      return hideout.seeker.z === hideout.hider.z &&
+        Math.abs(hideout.seeker.x - hideout.hider.x) <= 1 &&
+        Math.abs(hideout.seeker.y - hideout.hider.y) <= 1;
+    }
+
+    function finishHideoutGame(winner) {
+      gameOver = true;
+      clearInterval(hideoutTimer);
+      clearInterval(hideoutPassTimer);
+      const seekerWon = winner === "seeker";
+      haptics.notification(seekerWon ? "SUCCESS" : "WARNING");
+      outcome = {
+        type: seekerWon ? "win" : "loss",
+        title: seekerWon
+          ? (isEnglish() ? "Seeker wins" : "探す側の勝利")
+          : (isEnglish() ? "Hider wins" : "隠れる側の勝利"),
+        message: seekerWon
+          ? (isEnglish() ? "The seeker found the hider." : "探す側が隠れる側を見つけました。")
+          : (isEnglish() ? "The hider got away." : "隠れる側が逃げ切りました。")
+      };
+      document.body.classList.remove("result-win", "result-loss");
+      document.body.classList.add(seekerWon ? "result-win" : "result-loss");
+      statusText.textContent = outcome.title + (isEnglish() ? ". " : "。") + outcome.message;
+      historyText.textContent = isEnglish()
+        ? "The hiding place was " + describeFloorPosition(hideout.hider) + "."
+        : "隠れていた場所は " + describeFloorPosition(hideout.hider) + " でした。";
+      render();
+    }
+
+    function getHideoutRoleLabel(role) {
+      return role === "seeker" ? text("seeker") : text("hider");
+    }
+
+    function describeFloorPosition(position) {
+      if (appMode === "battleship") {
+        return isEnglish()
+          ? getBattleshipDepthLabel(position.z) + ", row " + (position.y + 1) + ", column " + (position.x + 1)
+          : getBattleshipDepthLabel(position.z) + "・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
+      }
+
+      return isEnglish()
+        ? "floor " + getDisplayFloor(position.z) + ", row " + (position.y + 1) + ", column " + (position.x + 1)
+        : getDisplayFloor(position.z) + "階・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
+    }
+
+    function getLayerLabel(z) {
+      if (appMode === "battleship") {
+        return getBattleshipDepthLabel(z);
+      }
+
+      if (appMode === "hideout") {
+        return isEnglish() ? "Floor " + getDisplayFloor(z) : getDisplayFloor(z) + "階";
+      }
+
+      return isEnglish() ? "Layer " + (z + 1) : (z + 1) + "段目";
+    }
+
+    function getBattleshipDepthLabel(z) {
+      return isEnglish() ? "Depth " + ((z + 1) * 50) + "m" : "水深" + ((z + 1) * 50) + "m";
+    }
+
+    function getCellAriaLabel(z, y, x) {
+      return isEnglish()
+        ? getLayerLabel(z) + " row " + (y + 1) + " column " + (x + 1)
+        : getLayerLabel(z) + " " + (y + 1) + "行 " + (x + 1) + "列";
+    }
+
+    function getDisplayFloor(z) {
+      return boardSize - z;
+    }
+
+    function createMineBoard() {
+      return Array.from({ length: boardSize }, () =>
+        Array.from({ length: boardSize }, () =>
+          Array.from({ length: boardSize }, () => ({
+            mine: false,
+            revealed: false,
+            flagged: false,
+            count: 0
+          }))
+        )
+      );
+    }
+
+    function configureMineCell(cell, position) {
+      const mineCell = mineBoard[position.z][position.y][position.x];
+
+      if (mineCell.revealed) {
+        cell.classList.add("revealed");
+        if (mineCell.mine) {
+          cell.classList.add("mine");
+          cell.textContent = isEnglish() ? "M" : "爆";
+        } else if (mineCell.count > 0) {
+          const number = document.createElement("span");
+          number.className = "cell-number";
+          number.textContent = String(mineCell.count);
+          cell.appendChild(number);
+        }
+      }
+
+      if (mineCell.flagged && !mineCell.revealed) {
+        cell.classList.add("flagged");
+        cell.textContent = isEnglish() ? "F" : "旗";
+      }
+
+      if (lastMove && samePosition(lastMove, position)) {
+        cell.classList.add("last");
+      }
+
+      cell.disabled = gameOver || mineCell.revealed;
+    }
+
+    function getMineCount() {
+      return boardSize === 5 ? 24 : 5;
+    }
+
+    function handleMineCellClick(position) {
+      if (gameOver) {
+        return;
+      }
+
+      if (flagMode) {
+        toggleMineFlag(position);
+        return;
+      }
+
+      revealMineCell(position);
+    }
+
+    function toggleMineFlag(position) {
+      if (gameOver) {
+        return;
+      }
+
+      const mineCell = mineBoard[position.z][position.y][position.x];
+      if (mineCell.revealed) {
+        return;
+      }
+
+      mineCell.flagged = !mineCell.flagged;
+      haptics.selection();
+      lastMove = position;
+      historyText.textContent = isEnglish()
+        ? describePosition(position) + (mineCell.flagged ? " was flagged." : " was unflagged.")
+        : describePosition(position) + (mineCell.flagged ? " に旗を立てました。" : " の旗を外しました。");
+      render();
+    }
+
+    function revealMineCell(position) {
+      if (gameOver) {
+        return;
+      }
+
+      const mineCell = mineBoard[position.z][position.y][position.x];
+      if (mineCell.flagged || mineCell.revealed) {
+        return;
+      }
+
+      if (!mineStarted) {
+        placeMines(position);
+        mineStarted = true;
+      }
+
+      lastMove = position;
+
+      if (mineCell.mine) {
+        mineCell.revealed = true;
+        finishMineLoss(position);
+        return;
+      }
+
+      const openedCount = revealSafeArea(position);
+      if (checkMineWin()) {
+        finishMineWin();
+        return;
+      }
+
+      haptics.impact(openedCount > 1 ? "MEDIUM" : "LIGHT");
+
+      historyText.textContent = isEnglish()
+        ? "Opened " + openedCount + " cells from " + describePosition(position) + "."
+        : describePosition(position) + " から" + openedCount + "マス開きました。";
+      render();
+    }
+
+    function placeMines(safePosition) {
+      let safeZone = new Set([positionKey(safePosition), ...getNeighbors(safePosition).map(positionKey)]);
+      const candidates = [];
+
+      collectMineCandidates(safeZone, candidates);
+
+      if (candidates.length < mineCount) {
+        candidates.length = 0;
+        safeZone = new Set([positionKey(safePosition)]);
+        collectMineCandidates(safeZone, candidates);
+      }
+
+      shuffle(candidates).slice(0, mineCount).forEach(position => {
+        mineBoard[position.z][position.y][position.x].mine = true;
+      });
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const position = { x, y, z };
+            mineBoard[z][y][x].count = getNeighbors(position)
+              .filter(neighbor => mineBoard[neighbor.z][neighbor.y][neighbor.x].mine)
+              .length;
+          }
+        }
+      }
+    }
+
+    function collectMineCandidates(safeZone, candidates) {
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const position = { x, y, z };
+            if (!safeZone.has(positionKey(position))) {
+              candidates.push(position);
+            }
+          }
+        }
+      }
+    }
+
+    function revealSafeArea(startPosition) {
+      const queue = [startPosition];
+      const visited = new Set();
+      let openedCount = 0;
+
+      while (queue.length > 0) {
+        const position = queue.shift();
+        const key = positionKey(position);
+        if (visited.has(key)) {
+          continue;
+        }
+        visited.add(key);
+
+        const mineCell = mineBoard[position.z][position.y][position.x];
+        if (mineCell.revealed || mineCell.flagged || mineCell.mine) {
+          continue;
+        }
+
+        mineCell.revealed = true;
+        openedCount++;
+
+        if (mineCell.count === 0) {
+          getNeighbors(position).forEach(neighbor => {
+            if (!visited.has(positionKey(neighbor))) {
+              queue.push(neighbor);
+            }
+          });
+        }
+      }
+
+      return openedCount;
+    }
+
+    function getNeighbors(position) {
+      const neighbors = [];
+
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0 && dz === 0) {
+              continue;
+            }
+
+            const neighbor = {
+              x: position.x + dx,
+              y: position.y + dy,
+              z: position.z + dz
+            };
+
+            if (isInsideCube(neighbor)) {
+              neighbors.push(neighbor);
+            }
+          }
+        }
+      }
+
+      return neighbors;
+    }
+
+    function checkMineWin() {
+      return getRevealedSafeCount() === boardSize * boardSize * boardSize - mineCount;
+    }
+
+    function getRevealedSafeCount() {
+      let count = 0;
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const mineCell = mineBoard[z][y][x];
+            if (mineCell.revealed && !mineCell.mine) {
+              count++;
+            }
+          }
+        }
+      }
+
+      return count;
+    }
+
+    function getFlagCount() {
+      let count = 0;
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            if (mineBoard[z][y][x].flagged) {
+              count++;
+            }
+          }
+        }
+      }
+
+      return count;
+    }
+
+    function revealAllMines() {
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            const mineCell = mineBoard[z][y][x];
+            if (mineCell.mine) {
+              mineCell.revealed = true;
+              mineCell.flagged = false;
+            }
+          }
+        }
+      }
+    }
+
+    function finishMineLoss(position) {
+      gameOver = true;
+      haptics.notification("ERROR");
+      revealAllMines();
+      outcome = {
+        type: "loss",
+        title: isEnglish() ? "Explosion" : "爆発",
+        message: isEnglish()
+          ? "There was a mine at " + describePosition(position) + "."
+          : describePosition(position) + " に爆弾がありました。"
+      };
+      document.body.classList.remove("result-win", "result-loss");
+      document.body.classList.add("result-loss");
+      statusText.textContent = isEnglish() ? "Boom. Start a new game to try again." : "爆発しました。新しいゲームで再挑戦できます。";
+      historyText.textContent = isEnglish()
+        ? "You opened the mine at " + describePosition(position) + "."
+        : describePosition(position) + " の爆弾を開いてしまいました。";
+      render();
+    }
+
+    function finishMineWin() {
+      gameOver = true;
+      haptics.notification("SUCCESS");
+      outcome = {
+        type: "win",
+        title: isEnglish() ? "Clear" : "クリア",
+        message: isEnglish() ? "You opened every non-mine cell." : "爆弾以外のマスをすべて開きました。"
+      };
+      document.body.classList.remove("result-win", "result-loss");
+      document.body.classList.add("result-win");
+      statusText.textContent = isEnglish() ? "Clear. You opened every non-mine cell." : "クリアです。爆弾以外のマスをすべて開きました。";
+      historyText.textContent = isEnglish() ? "3D Minesweeper cleared." : "立体マインスイーパをクリアしました。";
+      render();
+    }
+
+    function positionKey(position) {
+      return position.x + "," + position.y + "," + position.z;
+    }
+
+    function shuffle(items) {
+      for (let index = items.length - 1; index > 0; index--) {
+        const target = Math.floor(Math.random() * (index + 1));
+        [items[index], items[target]] = [items[target], items[index]];
+      }
+
+      return items;
+    }
+
+    function isHumanTurn() {
+      return gameMode === "twoPlayer" || currentTurn === "player";
+    }
+
+    function placeMove(position, owner) {
+      if (gameOver || board[position.z][position.y][position.x] || owner !== currentTurn) {
+        return false;
+      }
+
+      board[position.z][position.y][position.x] = owner;
+      lastMove = position;
+      historyText.textContent = isEnglish()
+        ? getPlayerLabel(owner) + " placed a piece at " + describePosition(position) + "."
+        : getPlayerLabel(owner) + "が " + describePosition(position) + " に置きました。";
+
+      const result = getWinner();
+      if (result) {
+        recordProbability(result.owner);
+        finishGame(result.owner, result.line);
+        return true;
+      }
+
+      if (getAvailableMoves().length === 0) {
+        recordProbability(null, true);
+        finishDraw();
+        return true;
+      }
+
+      if (gameMode === "twoPlayer" || owner === "player") {
+        haptics.impact("LIGHT");
+      }
+
+      recordProbability();
+      currentTurn = owner === "player" ? "bot" : "player";
+      render();
+
+      if (gameMode === "bot" && currentTurn === "bot") {
+        clearTimeout(autoTimer);
+        autoTimer = setTimeout(makeBotMove, 420);
+      } else {
+        scheduleAutoPlay();
+      }
+
+      return true;
+    }
+
+    function makeBotMove() {
+      if (gameOver || currentTurn !== "bot") {
+        return;
+      }
+
+      const move = chooseBotMove();
+      if (move) {
+        placeMove(move, "bot");
+      }
+    }
+
+    function makePlayerHintMove() {
+      const owner = currentTurn;
+
+      if (gameOver || !isHumanTurn() || getHintsLeft(owner) <= 0) {
+        if (!gameOver && isHumanTurn() && getHintsLeft(owner) <= 0) {
+          historyText.textContent = isEnglish()
+            ? getPlayerLabel(owner) + " has used all Smart Moves for this game."
+            : getPlayerLabel(owner) + "のおまかせ一手はこの対局では使い切りました。";
+          updateControls();
+        }
+        return;
+      }
+
+      const move = chooseBestMove(owner);
+      if (move) {
+        hintsLeft[owner]--;
+        placeMove(move, owner);
+        if (!gameOver) {
+          historyText.textContent += isEnglish()
+            ? " " + getPlayerLabel(owner) + " has " + getHintsLeft(owner) + " Smart Moves left."
+            : " " + getPlayerLabel(owner) + "のおまかせ一手の残りは" + getHintsLeft(owner) + "回です。";
+        }
+      }
+    }
+
+    function chooseBestMove(owner) {
+      const opponent = owner === "player" ? "bot" : "player";
+      const moves = getAvailableMoves();
+
+      return findImmediateMove(owner, moves) ||
+        findImmediateMove(opponent, moves) ||
+        moves
+          .map(move => ({ move, score: scoreMove(move, owner) }))
+          .sort((a, b) => b.score - a.score || Math.random() - 0.5)[0]?.move;
+    }
+
+    function chooseBotMove() {
+      if (botDifficulty === "easy") {
+        return chooseEasyBotMove();
+      }
+
+      if (botDifficulty === "hard") {
+        const moves = getAvailableMoves();
+        return findImmediateMove("bot", moves) ||
+          findImmediateMove("player", moves) ||
+          chooseHardBotMove(moves);
+      }
+
+      return chooseNormalBotMove();
+    }
+
+    function chooseEasyBotMove() {
+      const moves = getAvailableMoves();
+      const nonWinningMoves = moves.filter(move => !isWinningMove(move, "bot"));
+      const choices = nonWinningMoves.length ? nonWinningMoves : moves;
+      return choices[Math.floor(Math.random() * choices.length)];
+    }
+
+    function chooseNormalBotMove() {
+      const moves = getAvailableMoves();
+      const immediateMove = findImmediateMove("bot", moves) || findImmediateMove("player", moves);
+      if (immediateMove) {
+        return immediateMove;
+      }
+
+      return moves[Math.floor(Math.random() * moves.length)];
+    }
+
+    function chooseHardBotMove(moves) {
+      const depth = boardSize === 3 ? 4 : 3;
+      const rootLimit = boardSize === 3 ? 10 : 8;
+      const deadline = performance.now() + (boardSize === 3 ? 320 : 240);
+      const candidates = rankHardMoves("bot", moves, rootLimit);
+      let bestMove = candidates[0];
+      let bestScore = -Infinity;
+
+      for (const move of candidates) {
+        board[move.z][move.y][move.x] = "bot";
+        const score = minimaxHard(depth - 1, "player", -Infinity, Infinity, deadline);
+        board[move.z][move.y][move.x] = "";
+
+        if (score > bestScore || (score === bestScore && Math.random() < 0.5)) {
+          bestScore = score;
+          bestMove = move;
+        }
+
+        if (performance.now() >= deadline) {
+          break;
+        }
+      }
+
+      return bestMove;
+    }
+
+    function minimaxHard(depth, turnOwner, alpha, beta, deadline) {
+      const winner = getWinner();
+      if (winner) {
+        return winner.owner === "bot" ? 100000 + depth : -100000 - depth;
+      }
+
+      const moves = getAvailableMoves();
+      if (depth <= 0 || moves.length === 0 || performance.now() >= deadline) {
+        return scoreBoardFor("bot") - scoreBoardFor("player");
+      }
+
+      const limit = boardSize === 3 ? 8 : 6;
+      const candidates = rankHardMoves(turnOwner, moves, limit);
+
+      if (turnOwner === "bot") {
+        let bestScore = -Infinity;
+        for (const move of candidates) {
+          board[move.z][move.y][move.x] = "bot";
+          bestScore = Math.max(bestScore, minimaxHard(depth - 1, "player", alpha, beta, deadline));
+          board[move.z][move.y][move.x] = "";
+          alpha = Math.max(alpha, bestScore);
+          if (beta <= alpha || performance.now() >= deadline) {
+            break;
+          }
+        }
+        return bestScore;
+      }
+
+      let bestScore = Infinity;
+      for (const move of candidates) {
+        board[move.z][move.y][move.x] = "player";
+        bestScore = Math.min(bestScore, minimaxHard(depth - 1, "bot", alpha, beta, deadline));
+        board[move.z][move.y][move.x] = "";
+        beta = Math.min(beta, bestScore);
+        if (beta <= alpha || performance.now() >= deadline) {
+          break;
+        }
+      }
+      return bestScore;
+    }
+
+    function rankHardMoves(owner, moves, limit) {
+      const opponent = owner === "bot" ? "player" : "bot";
+      return moves
+        .map(move => {
+          const winningScore = isWinningMove(move, owner) ? 1000000 : 0;
+          const blockingScore = isWinningMove(move, opponent) ? 500000 : 0;
+          return {
+            move,
+            score: winningScore + blockingScore + scoreMove(move, owner) + scoreMove(move, opponent) * 0.35
+          };
+        })
+        .sort((a, b) => b.score - a.score || Math.random() - 0.5)
+        .slice(0, limit)
+        .map(candidate => candidate.move);
+    }
+
+    function isWinningMove(move, owner) {
+      board[move.z][move.y][move.x] = owner;
+      const hasWin = Boolean(getWinner());
+      board[move.z][move.y][move.x] = "";
+      return hasWin;
+    }
+
+    function findImmediateMove(owner, moves) {
+      return moves.find(move => isWinningMove(move, owner));
+    }
+
+    function scoreMove(move, owner) {
+      const opponent = owner === "player" ? "bot" : "player";
+      const center = (boardSize - 1) / 2;
+      const centerDistance = Math.abs(move.x - center) + Math.abs(move.y - center) + Math.abs(move.z - center);
+      let score = 8 - centerDistance * 2;
+
+      winningLines.forEach(line => {
+        if (!line.some(cell => samePosition(cell, move))) {
+          return;
+        }
+
+        const owners = line.map(cell => board[cell.z][cell.y][cell.x]);
+        const ownCount = owners.filter(value => value === owner).length;
+        const opponentCount = owners.filter(value => value === opponent).length;
+
+        if (opponentCount === 0) {
+          score += ownCount * ownCount * 5 + 2;
+        }
+
+        if (ownCount === 0) {
+          score += opponentCount * opponentCount * 4;
+        }
+      });
+
+      return score;
+    }
+
+    function recordProbability(finalWinner = null, isDraw = false) {
+      const probability = finalWinner
+        ? (finalWinner === "player" ? 100 : 0)
+        : (isDraw ? 50 : estimatePlayerWinProbability());
+
+      probabilityHistory.push({
+        move: getMoveCount(),
+        probability: Math.round(probability)
+      });
+    }
+
+    function estimatePlayerWinProbability() {
+      const playerScore = scoreBoardFor("player");
+      const botScore = scoreBoardFor("bot");
+      const scale = boardSize === 5 ? 180 : 54;
+      const probability = 50 + Math.tanh((playerScore - botScore) / scale) * 45;
+
+      return Math.max(2, Math.min(98, probability));
+    }
+
+    function scoreBoardFor(owner) {
+      const opponent = owner === "player" ? "bot" : "player";
+      const center = (boardSize - 1) / 2;
+      let score = 0;
+
+      winningLines.forEach(line => {
+        const owners = line.map(cell => board[cell.z][cell.y][cell.x]);
+        const ownCount = owners.filter(value => value === owner).length;
+        const opponentCount = owners.filter(value => value === opponent).length;
+        const emptyCount = owners.filter(value => !value).length;
+
+        if (ownCount > 0 && opponentCount === 0) {
+          score += Math.pow(ownCount, 3) * 9 + emptyCount;
+        }
+      });
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            if (board[z][y][x] === owner) {
+              const distance = Math.abs(x - center) + Math.abs(y - center) + Math.abs(z - center);
+              score += Math.max(0, boardSize - distance);
+            }
+          }
+        }
+      }
+
+      return score;
+    }
+
+    function getMoveCount() {
+      return boardSize * boardSize * boardSize - getAvailableMoves().length;
+    }
+
+    function getWinner() {
+      for (const line of winningLines) {
+        const first = board[line[0].z][line[0].y][line[0].x];
+        if (!first) {
+          continue;
+        }
+
+        if (line.every(cell => board[cell.z][cell.y][cell.x] === first)) {
+          return { owner: first, line };
+        }
+      }
+
+      return null;
+    }
+
+    function getAvailableMoves() {
+      const moves = [];
+
+      for (let z = 0; z < boardSize; z++) {
+        for (let y = 0; y < boardSize; y++) {
+          for (let x = 0; x < boardSize; x++) {
+            if (!board[z][y][x]) {
+              moves.push({ x, y, z });
+            }
+          }
+        }
+      }
+
+      return moves;
+    }
+
+    function finishGame(owner, line) {
+      gameOver = true;
+      winningLine = line;
+
+      if (owner === "player") {
+        playerWins++;
+      } else {
+        botWins++;
+      }
+
+      const isPlayerVictory = owner === "player";
+      const isBotLoss = gameMode === "bot" && owner === "bot";
+      const outcomeType = isBotLoss ? "loss" : "win";
+      haptics.notification(outcomeType === "loss" ? "ERROR" : "SUCCESS");
+      const title = gameMode === "twoPlayer"
+        ? (isEnglish() ? getPlayerLabel(owner) + " wins" : getPlayerLabel(owner) + "の勝利")
+        : (isBotLoss
+          ? (isEnglish() ? "Defeat" : "敗北")
+          : (isPlayerVictory ? (isEnglish() ? "Victory" : "勝利") : (isEnglish() ? getPlayerLabel(owner) + " wins" : getPlayerLabel(owner) + "の勝利")));
+      const message = isEnglish()
+        ? getPlayerLabel(owner) + " connected " + boardSize + " in a straight line."
+        : getPlayerLabel(owner) + "が" + boardSize + "つを一直線にそろえました。";
+
+      outcome = { type: outcomeType, title, message };
+      document.body.classList.remove("result-win", "result-loss");
+      document.body.classList.add(outcomeType === "loss" ? "result-loss" : "result-win");
+      statusText.textContent = title + (isEnglish() ? ". " : "。") + message;
+      historyText.textContent = isEnglish()
+        ? getPlayerLabel(owner) + " won at " + describePosition(lastMove) + "."
+        : getPlayerLabel(owner) + "が " + describePosition(lastMove) + " で勝利しました。";
+      render();
+    }
+
+    function finishDraw() {
+      gameOver = true;
+      haptics.notification("WARNING");
+      outcome = {
+        type: "draw",
+        title: isEnglish() ? "Draw" : "引き分け",
+        message: isEnglish() ? "Every cell is filled. Start a new game to play again." : "全てのマスが埋まりました。新しい対局で再戦できます。"
+      };
+      document.body.classList.remove("result-win", "result-loss");
+      statusText.textContent = isEnglish() ? "Draw. Every cell is filled." : "引き分けです。全てのマスが埋まりました。";
+      historyText.textContent = isEnglish() ? "Draw. Start a new game to play again." : "引き分けです。新しい対局で再戦できます。";
+      render();
+    }
+
+    function drawProbabilityChart() {
+      const ctx = probabilityChart.getContext("2d");
+      const ratio = window.devicePixelRatio || 1;
+      const width = probabilityChart.clientWidth || 640;
+      const height = probabilityChart.clientHeight || 180;
+      const padding = { top: 18, right: 18, bottom: 30, left: 44 };
+      const chartWidth = width - padding.left - padding.right;
+      const chartHeight = height - padding.top - padding.bottom;
+      const maxMove = Math.max(1, probabilityHistory[probabilityHistory.length - 1]?.move || 1);
+      const playerLabel = getPlayerLabel("player");
+      const opponentLabel = getPlayerLabel("bot");
+
+      probabilityChart.width = Math.floor(width * ratio);
+      probabilityChart.height = Math.floor(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = "12px Arial, Helvetica, sans-serif";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.fillStyle = getCssColor("--muted");
+      ctx.strokeStyle = "rgba(150, 165, 180, 0.28)";
+      ctx.lineWidth = 1;
+
+      [0, 25, 50, 75, 100].forEach(value => {
+        const y = padding.top + (100 - value) / 100 * chartHeight;
+        ctx.beginPath();
+        ctx.moveTo(padding.left, y);
+        ctx.lineTo(width - padding.right, y);
+        ctx.stroke();
+        ctx.fillText(value + "%", 8, y + 4);
+      });
+
+      ctx.strokeStyle = getCssColor("--line-strong");
+      ctx.beginPath();
+      ctx.moveTo(padding.left, padding.top);
+      ctx.lineTo(padding.left, height - padding.bottom);
+      ctx.lineTo(width - padding.right, height - padding.bottom);
+      ctx.stroke();
+
+      ctx.strokeStyle = getCssColor("--player");
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      probabilityHistory.forEach((point, index) => {
+        const x = padding.left + point.move / maxMove * chartWidth;
+        const y = padding.top + (100 - point.probability) / 100 * chartHeight;
+
+        if (index === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      });
+      ctx.stroke();
+
+      probabilityHistory.forEach(point => {
+        const x = padding.left + point.move / maxMove * chartWidth;
+        const y = padding.top + (100 - point.probability) / 100 * chartHeight;
+
+        ctx.fillStyle = point.probability >= 50 ? getCssColor("--player") : getCssColor("--bot");
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = getCssColor("--muted");
+      ctx.fillText(isEnglish() ? "Moves" : "手数", width - padding.right - 42, height - 8);
+      ctx.fillText(isEnglish() ? playerLabel + " side" : playerLabel + "側", padding.left + 4, padding.top - 6);
+      ctx.fillText(isEnglish() ? opponentLabel + " side" : opponentLabel + "側", padding.left + 4, height - padding.bottom + 18);
+
+      const finalProbability = probabilityHistory[probabilityHistory.length - 1]?.probability ?? 50;
+      const peak = probabilityHistory.reduce((best, point) => point.probability > best.probability ? point : best, probabilityHistory[0]);
+      const valley = probabilityHistory.reduce((best, point) => point.probability < best.probability ? point : best, probabilityHistory[0]);
+      const finalLeader = finalProbability > 55
+        ? playerLabel
+        : (finalProbability < 45 ? opponentLabel : (isEnglish() ? "even" : "互角"));
+      const finalJudgement = finalLeader === (isEnglish() ? "even" : "互角")
+        ? (isEnglish() ? "nearly even" : "ほぼ互角")
+        : (isEnglish() ? finalLeader + " leading" : finalLeader + "優勢");
+
+      probabilityTitle.textContent = isEnglish() ? playerLabel + " Win Probability" : playerLabel + "側の勝利確率推移";
+      probabilitySummary.textContent = isEnglish()
+        ? "Final estimate: " + finalProbability + "%. " + playerLabel + " peaked at " + peak.probability +
+          "% on move " + peak.move + "; " + opponentLabel + " peaked at " + (100 - valley.probability) +
+          "% on move " + valley.move + ". Result: " + finalJudgement + "."
+        : "最終推定: " + finalProbability + "%。最も" + playerLabel + "が有利だったのは" + peak.move +
+          "手目の" + peak.probability + "%、" + opponentLabel + "が有利だったのは" + valley.move +
+          "手目の" + (100 - valley.probability) + "%です。判定: " + finalJudgement + "。";
+    }
+
+    function getCssColor(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function scheduleAutoPlay() {
+      clearTimeout(autoTimer);
+
+      if (appMode === "gomoku" && autoPlayToggle.checked && gameMode === "bot" && !gameOver) {
+        autoTimer = setTimeout(() => {
+          if (currentTurn === "player") {
+            makePlayerHintMove();
+          } else {
+            makeBotMove();
+          }
+        }, 520);
+      }
+    }
+
+    function describePosition(position) {
+      return isEnglish()
+        ? "layer " + (position.z + 1) + ", row " + (position.y + 1) + ", column " + (position.x + 1)
+        : (position.z + 1) + "段目・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
+    }
+
+    function getPlayerLabel(owner) {
+      if (gameMode === "twoPlayer") {
+        return owner === "player" ? text("first") : text("second");
+      }
+
+      return owner === "player" ? text("player") : text("bot");
+    }
+
+    function getHintsLeft(owner) {
+      return hintsLeft[owner] ?? 0;
+    }
+
+    function getHintsLeftForCurrentTurn() {
+      if (!isHumanTurn()) {
+        return getHintsLeft("player");
+      }
+
+      return getHintsLeft(currentTurn);
+    }
+
+    function setAppMode(mode) {
+      if (appMode === mode) {
+        return;
+      }
+
+      haptics.selection();
+      clearInterval(hideoutTimer);
+      clearInterval(hideoutPassTimer);
+      appMode = mode;
+      autoPlayToggle.checked = false;
+      setMobileTab("board", false);
+      startNewGame();
+    }
+
+    function setMobileTab(tab, playHaptic = true) {
+      if (!["board", "cube", "game", "settings"].includes(tab)) {
+        return;
+      }
+
+      if (playHaptic && mobileTab !== tab) {
+        haptics.selection();
+      }
+      mobileTab = tab;
+      document.body.dataset.mobileTab = tab;
+      mobileTabButtons.forEach(button => {
+        const isActive = button.dataset.mobileTab === tab;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-current", isActive ? "page" : "false");
+      });
+      syncNativeTabBar();
+    }
+
+    function setGameMode(mode) {
+      if (gameMode === mode) {
+        return;
+      }
+
+      haptics.selection();
+      gameMode = mode;
+      autoPlayToggle.checked = false;
+      playerWins = 0;
+      botWins = 0;
+      startNewGame();
+    }
+
+    function getBotDifficultyLabel() {
+      return text(botDifficulty);
+    }
+
+    function setBotDifficulty(difficulty) {
+      if (!["easy", "normal", "hard"].includes(difficulty) || botDifficulty === difficulty) {
+        return;
+      }
+
+      haptics.selection();
+      botDifficulty = difficulty;
+      localStorage.setItem(botDifficultyStorageKey, difficulty);
+      startNewGame();
+    }
+
+    function setTheme(theme) {
+      if (currentTheme !== theme) {
+        haptics.selection();
+      }
+      currentTheme = theme;
+      document.body.dataset.theme = theme;
+      localStorage.setItem(themeStorageKey, theme);
+      updateControls();
+      if (outcome && appMode === "gomoku") {
+        requestAnimationFrame(drawProbabilityChart);
+      }
+    }
+
+    function setLanguage(language) {
+      if (!["ja", "en"].includes(language) || currentLanguage === language) {
+        return;
+      }
+
+      haptics.selection();
+      currentLanguage = language;
+      localStorage.setItem(languageStorageKey, language);
+      render();
+    }
+
+    function setBoardSize(size) {
+      if (boardSize === size) {
+        return;
+      }
+
+      haptics.selection();
+      boardSize = size;
+      winningLines = buildWinningLines();
+      localStorage.setItem(sizeStorageKey, String(boardSize));
+      playerWins = 0;
+      botWins = 0;
+      startNewGame();
+    }
+
+    function samePosition(a, b) {
+      return a.x === b.x && a.y === b.y && a.z === b.z;
+    }
+
+    function applyCubeRotation() {
+      cubeScene.style.setProperty("--cube-rotate-x", cubeRotation.x + "deg");
+      cubeScene.style.setProperty("--cube-rotate-y", cubeRotation.y + "deg");
+      cubeScene.style.setProperty("--cube-rotate-x-inverse", -cubeRotation.x + "deg");
+      cubeScene.style.setProperty("--cube-rotate-y-inverse", -cubeRotation.y + "deg");
+      cubeRotationFrame = null;
+    }
+
+    function updateCubeRotation() {
+      if (cubeRotationFrame) {
+        cancelAnimationFrame(cubeRotationFrame);
+        cubeRotationFrame = null;
+      }
+
+      applyCubeRotation();
+    }
+
+    function requestCubeRotationUpdate() {
+      if (cubeRotationFrame) {
+        return;
+      }
+
+      cubeRotationFrame = requestAnimationFrame(applyCubeRotation);
+    }
+
+    function resetCubeRotation() {
+      haptics.selection();
+      cubeRotation = { ...defaultCubeRotation };
+      updateCubeRotation();
+    }
+
+    function startCubeDrag(event) {
+      if (event.target.closest("button")) {
+        return;
+      }
+
+      event.preventDefault();
+      cubeDrag = {
+        x: event.clientX,
+        y: event.clientY,
+        rotationX: cubeRotation.x,
+        rotationY: cubeRotation.y
+      };
+      cubeViewer.classList.add("dragging");
+      cubeViewer.setPointerCapture(event.pointerId);
+    }
+
+    function moveCubeDrag(event) {
+      if (!cubeDrag) {
+        return;
+      }
+
+      const dragEvents = event.getCoalescedEvents ? event.getCoalescedEvents() : [];
+      const dragEvent = dragEvents.length ? dragEvents[dragEvents.length - 1] : event;
+      const deltaX = dragEvent.clientX - cubeDrag.x;
+      const deltaY = dragEvent.clientY - cubeDrag.y;
+
+      cubeRotation = {
+        x: Math.max(-78, Math.min(48, cubeDrag.rotationX - deltaY * 0.45)),
+        y: cubeDrag.rotationY + deltaX * 0.55
+      };
+      requestCubeRotationUpdate();
+    }
+
+    function endCubeDrag(event) {
+      if (event?.pointerId !== undefined && cubeViewer.hasPointerCapture(event.pointerId)) {
+        cubeViewer.releasePointerCapture(event.pointerId);
+      }
+
+      cubeDrag = null;
+      cubeViewer.classList.remove("dragging");
+      updateCubeRotation();
+    }
+
+    document.getElementById("newGameButton").addEventListener("click", () => {
+      haptics.selection();
+      startNewGame();
+    });
+    gomokuAppButton.addEventListener("click", () => setAppMode("gomoku"));
+    minesweeperAppButton.addEventListener("click", () => setAppMode("minesweeper"));
+    hideoutAppButton.addEventListener("click", () => setAppMode("hideout"));
+    battleshipAppButton.addEventListener("click", () => setAppMode("battleship"));
+    randomFleetButton.addEventListener("click", autoPlaceBattleshipFleet);
+    flagButton.addEventListener("click", () => {
+      haptics.selection();
+      flagMode = !flagMode;
+      updateStatus();
+      updateControls();
+    });
+    mobileFlagButton.addEventListener("click", () => {
+      haptics.selection();
+      flagMode = !flagMode;
+      updateStatus();
+      updateControls();
+    });
+    elevatorUpButton.addEventListener("click", () => moveHideoutElevator(-1));
+    elevatorDownButton.addEventListener("click", () => moveHideoutElevator(1));
+    mobileElevatorUpButton.addEventListener("click", () => moveHideoutElevator(-1));
+    mobileElevatorDownButton.addEventListener("click", () => moveHideoutElevator(1));
+    hintButton.addEventListener("click", makePlayerHintMove);
+    botMoveButton.addEventListener("click", () => {
+      haptics.selection();
+      makeBotMove();
+    });
+    autoPlayToggle.addEventListener("change", () => {
+      haptics.selection();
+      scheduleAutoPlay();
+    });
+    botModeButton.addEventListener("click", () => setGameMode("bot"));
+    twoPlayerModeButton.addEventListener("click", () => setGameMode("twoPlayer"));
+    botDifficultyButtons.forEach(button => {
+      button.addEventListener("click", () => setBotDifficulty(button.dataset.botDifficulty));
+    });
+    themeButtons.forEach(button => {
+      button.addEventListener("click", () => setTheme(button.dataset.themeChoice));
+    });
+    languageButtons.forEach(button => {
+      button.addEventListener("click", () => setLanguage(button.dataset.languageChoice));
+    });
+    sizeButtons.forEach(button => {
+      button.addEventListener("click", () => setBoardSize(Number(button.dataset.sizeChoice)));
+    });
+    mobileTabButtons.forEach(button => {
+      button.addEventListener("click", () => setMobileTab(button.dataset.mobileTab));
+    });
+    cubeResetButton.addEventListener("click", resetCubeRotation);
+    cubeViewer.addEventListener("pointerdown", startCubeDrag);
+    cubeViewer.addEventListener("pointermove", moveCubeDrag);
+    cubeViewer.addEventListener("pointerup", endCubeDrag);
+    cubeViewer.addEventListener("pointercancel", endCubeDrag);
+
+    setTheme(currentTheme);
+    setMobileTab(mobileTab, false);
+    startNewGame();
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>

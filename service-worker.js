@@ -1,7 +1,11 @@
-const CACHE_NAME = "cube-games-pwa-v13";
+const CACHE_NAME = "cube-games-pwa-v16";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./privacy.html",
+  "./support.html",
+  "./legal.css",
+  "./legal.js",
   "./manifest.json",
   "./icon-180.svg",
   "./icon-192.svg",
