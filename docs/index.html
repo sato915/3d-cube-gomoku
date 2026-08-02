@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" style="background: #070916">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#070916" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -916,6 +916,335 @@
     }
 
     .app-tab.active {
+      color: #061018;
+      background: var(--player);
+      border-color: var(--player);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
+    }
+
+    .game-guide {
+      position: relative;
+      display: none;
+      gap: 14px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background:
+        linear-gradient(145deg, color-mix(in srgb, var(--player) 8%, transparent), transparent 52%),
+        rgba(255, 255, 255, 0.035);
+      overflow: hidden;
+    }
+
+    .game-guide::before {
+      content: "";
+      position: absolute;
+      top: -54px;
+      right: -48px;
+      width: 150px;
+      height: 150px;
+      border: 1px solid color-mix(in srgb, var(--player) 18%, transparent);
+      border-radius: 50%;
+      box-shadow: 0 0 54px color-mix(in srgb, var(--player) 10%, transparent);
+      pointer-events: none;
+    }
+
+    .game-guide-header {
+      position: relative;
+      z-index: 1;
+    }
+
+    .game-guide-eyebrow {
+      margin: 0 0 5px;
+      color: var(--player);
+      font-family: var(--font-game);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+    }
+
+    .game-guide h2 {
+      margin: 0;
+      font-family: var(--font-game);
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+
+    .game-guide-summary {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 650;
+      line-height: 1.55;
+    }
+
+    .game-guide-visual {
+      position: relative;
+      height: 188px;
+      border: 1px solid color-mix(in srgb, var(--line-strong) 74%, transparent);
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--player) 12%, transparent), transparent 56%),
+        linear-gradient(150deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.12));
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .guide-art {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+
+    .game-guide[data-game="gomoku"] .guide-art-gomoku,
+    .game-guide[data-game="minesweeper"] .guide-art-minesweeper,
+    .game-guide[data-game="hideout"] .guide-art-hideout,
+    .game-guide[data-game="battleship"] .guide-art-battleship {
+      display: block;
+    }
+
+    .guide-gomoku-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      color: var(--player);
+      overflow: visible;
+    }
+
+    .guide-gomoku-floor {
+      fill: color-mix(in srgb, var(--player) 8%, transparent);
+      filter: blur(3px);
+    }
+
+    .guide-gomoku-link {
+      stroke: color-mix(in srgb, var(--player) 34%, transparent);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .guide-gomoku-point {
+      fill: color-mix(in srgb, var(--text) 12%, transparent);
+      stroke: color-mix(in srgb, var(--player) 36%, transparent);
+      stroke-width: 0.8;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .guide-gomoku-win-line {
+      stroke: var(--win);
+      stroke-width: 4;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 5px var(--win));
+      vector-effect: non-scaling-stroke;
+    }
+
+    .guide-gomoku-win-piece {
+      fill: currentColor;
+      stroke: color-mix(in srgb, #ffffff 68%, var(--player));
+      stroke-width: 1;
+      filter: drop-shadow(0 0 6px var(--player));
+      vector-effect: non-scaling-stroke;
+    }
+
+    .guide-mine-grid,
+    .guide-ocean-grid,
+    .guide-hideout-map {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 150px;
+      height: 150px;
+      transform: translate(-50%, -50%);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .guide-mine-grid span {
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--player);
+      background: rgba(255, 255, 255, 0.055);
+      font-family: var(--font-game);
+      font-size: 0.85rem;
+      font-style: normal;
+      font-weight: 900;
+    }
+
+    .guide-mine-grid .covered {
+      background: color-mix(in srgb, var(--panel) 74%, var(--player) 6%);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 72%, transparent);
+    }
+
+    .guide-mine-grid .flag {
+      color: var(--win);
+      text-shadow: 0 0 9px var(--win);
+    }
+
+    .guide-mine-grid .mine {
+      color: var(--bot);
+      text-shadow: 0 0 10px var(--bot);
+    }
+
+    .guide-hideout-map {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background-image:
+        linear-gradient(to right, transparent 19%, var(--line) 20%, transparent 21%, transparent 39%, var(--line) 40%, transparent 41%, transparent 59%, var(--line) 60%, transparent 61%, transparent 79%, var(--line) 80%, transparent 81%),
+        linear-gradient(to bottom, transparent 19%, var(--line) 20%, transparent 21%, transparent 39%, var(--line) 40%, transparent 41%, transparent 59%, var(--line) 60%, transparent 61%, transparent 79%, var(--line) 80%, transparent 81%);
+      transform: translate(-50%, -50%) perspective(360px) rotateX(48deg) rotateZ(-4deg);
+    }
+
+    .guide-vision-cone {
+      position: absolute;
+      left: 22px;
+      top: 73px;
+      width: 94px;
+      height: 62px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--player) 28%, transparent), transparent);
+      clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--player) 40%, transparent));
+    }
+
+    .guide-seeker,
+    .guide-hider,
+    .guide-elevator {
+      position: absolute;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-family: var(--font-game);
+      font-style: normal;
+      font-weight: 900;
+    }
+
+    .guide-seeker {
+      left: 16px;
+      top: 83px;
+      width: 26px;
+      height: 26px;
+      border: 3px solid var(--player);
+      box-shadow: 0 0 12px var(--player);
+    }
+
+    .guide-hider {
+      right: 20px;
+      top: 35px;
+      width: 22px;
+      height: 22px;
+      color: #061018;
+      background: var(--bot);
+      box-shadow: 0 0 12px var(--bot);
+    }
+
+    .guide-elevator {
+      right: 8px;
+      bottom: 8px;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--win);
+      border-radius: 5px;
+      color: var(--win);
+      background: color-mix(in srgb, var(--win) 10%, transparent);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--win) 50%, transparent);
+    }
+
+    .guide-ocean-grid {
+      border: 1px solid color-mix(in srgb, var(--player) 52%, transparent);
+      border-radius: 8px;
+      background-color: color-mix(in srgb, var(--player) 6%, transparent);
+      background-image:
+        linear-gradient(to right, transparent 24%, var(--line) 25%, transparent 26%, transparent 49%, var(--line) 50%, transparent 51%, transparent 74%, var(--line) 75%, transparent 76%),
+        linear-gradient(to bottom, transparent 24%, var(--line) 25%, transparent 26%, transparent 49%, var(--line) 50%, transparent 51%, transparent 74%, var(--line) 75%, transparent 76%);
+    }
+
+    .guide-ship {
+      position: absolute;
+      left: 22px;
+      bottom: 26px;
+      width: 76px;
+      height: 24px;
+      border: 2px solid color-mix(in srgb, var(--text) 68%, transparent);
+      border-radius: 50% 16px 8px 8px;
+      background: linear-gradient(180deg, #dbe5ec, #697988);
+      box-shadow: 0 7px 13px rgba(0, 0, 0, 0.34);
+      transform: rotate(-7deg);
+    }
+
+    .guide-ship::before {
+      content: "";
+      position: absolute;
+      left: 31px;
+      bottom: 20px;
+      width: 22px;
+      height: 15px;
+      border: 2px solid color-mix(in srgb, var(--text) 68%, transparent);
+      border-radius: 4px 4px 0 0;
+      background: #8594a3;
+    }
+
+    .guide-target-ring {
+      position: absolute;
+      right: 21px;
+      top: 23px;
+      width: 45px;
+      height: 45px;
+      border: 2px solid var(--bot);
+      border-radius: 50%;
+      box-shadow: 0 0 13px color-mix(in srgb, var(--bot) 72%, transparent);
+    }
+
+    .guide-target-ring::before,
+    .guide-target-ring::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background: var(--bot);
+      transform: translate(-50%, -50%);
+    }
+
+    .guide-target-ring::before { width: 59px; height: 1px; }
+    .guide-target-ring::after { width: 1px; height: 59px; }
+
+    .game-guide-facts {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .game-guide-facts > div {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 9px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .game-guide-facts dt {
+      color: var(--player);
+      font-family: var(--font-game);
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+
+    .game-guide-facts dd {
+      margin: 0;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 650;
+      line-height: 1.45;
+    }
+
+    .game-guide-play {
+      width: 100%;
+      min-height: 48px;
       color: #061018;
       background: var(--player);
       border-color: var(--player);
@@ -2018,8 +2347,17 @@
         display: none;
       }
 
-      body[data-mobile-tab="game"] .side-panel > :not(.app-tabs) {
+      body[data-mobile-tab="game"] .side-panel > :not(.app-tabs):not(.game-guide) {
         display: none;
+      }
+
+      body[data-mobile-tab="game"] .app-tabs {
+        grid-template-columns: repeat(2, 1fr);
+        margin-bottom: 0;
+      }
+
+      body[data-mobile-tab="game"] .game-guide {
+        display: grid;
       }
 
       body[data-mobile-tab="settings"] .board-panel {
@@ -2125,8 +2463,17 @@
     }
 
     html.native-ios-tabs body[data-mobile-tab="cube"] .side-panel > :not(.cube-viewer),
-    html.native-ios-tabs body[data-mobile-tab="game"] .side-panel > :not(.app-tabs) {
+    html.native-ios-tabs body[data-mobile-tab="game"] .side-panel > :not(.app-tabs):not(.game-guide) {
       display: none;
+    }
+
+    html.native-ios-tabs body[data-mobile-tab="game"] .app-tabs {
+      grid-template-columns: repeat(2, 1fr);
+      margin-bottom: 0;
+    }
+
+    html.native-ios-tabs body[data-mobile-tab="game"] .game-guide {
+      display: grid;
     }
 
     html.native-ios-tabs body[data-mobile-tab="game"] .cube-viewer,
@@ -2202,6 +2549,67 @@
         <button id="hideoutAppButton" class="app-tab" type="button">かくれんぼ</button>
         <button id="battleshipAppButton" class="app-tab" type="button">バトルシップ</button>
       </div>
+
+      <section id="gameGuide" class="game-guide" data-game="gomoku" data-board-size="3" aria-labelledby="gameGuideTitle" aria-live="polite">
+        <div class="game-guide-header">
+          <p id="gameGuideEyebrow" class="game-guide-eyebrow">HOW TO PLAY · 遊び方</p>
+          <h2 id="gameGuideTitle">立体五目並べ</h2>
+          <p id="gameGuideSummary" class="game-guide-summary">3つの断面を行き来して、立方体の一直線を作る対戦ゲームです。</p>
+        </div>
+
+        <div class="game-guide-visual" aria-hidden="true">
+          <div class="guide-art guide-art-gomoku">
+            <svg class="guide-gomoku-svg" viewBox="0 0 220 180" preserveAspectRatio="xMidYMid meet">
+              <ellipse class="guide-gomoku-floor" cx="110" cy="151" rx="88" ry="20" />
+              <g id="guideGomokuLinks"></g>
+              <g id="guideGomokuPoints"></g>
+              <g id="guideGomokuWinningLine"></g>
+            </svg>
+          </div>
+
+          <div class="guide-art guide-art-minesweeper">
+            <div class="guide-mine-grid">
+              <span>1</span><span class="covered"></span><span>1</span><span class="covered"></span>
+              <span class="covered"></span><span>2</span><span class="flag">⚑</span><span>1</span>
+              <span>1</span><span class="covered"></span><span class="mine">✹</span><span class="covered"></span>
+              <span class="covered"></span><span>1</span><span class="covered"></span><span>1</span>
+            </div>
+          </div>
+
+          <div class="guide-art guide-art-hideout">
+            <div class="guide-hideout-map">
+              <span class="guide-vision-cone"></span>
+              <i class="guide-seeker"></i>
+              <i class="guide-hider"></i>
+              <i class="guide-elevator">↑</i>
+            </div>
+          </div>
+
+          <div class="guide-art guide-art-battleship">
+            <div class="guide-ocean-grid">
+              <span class="guide-ship"></span>
+              <span class="guide-target-ring"></span>
+            </div>
+          </div>
+        </div>
+
+        <dl class="game-guide-facts">
+          <div>
+            <dt id="gameGuideGoalLabel">目的</dt>
+            <dd id="gameGuideGoal">自分のコマを立方体の一直線に並べる</dd>
+          </div>
+          <div>
+            <dt id="gameGuideControlLabel">操作</dt>
+            <dd id="gameGuideControl">断面の空いているマスをタップ</dd>
+          </div>
+          <div>
+            <dt id="gameGuideWinLabel">勝ち方</dt>
+            <dd id="gameGuideWin">先に盤面サイズと同じ数のコマをそろえる</dd>
+          </div>
+        </dl>
+
+        <button id="gameGuidePlayButton" class="game-guide-play" type="button">盤面でこのゲームを始める →</button>
+      </section>
 
       <div class="control-grid">
         <button id="newGameButton" class="primary">新しい対局</button>
@@ -2347,6 +2755,20 @@
     const privacyPolicyLink = document.getElementById("privacyPolicyLink");
     const supportLink = document.getElementById("supportLink");
     const legalLinksDescription = document.getElementById("legalLinksDescription");
+    const gameGuide = document.getElementById("gameGuide");
+    const gameGuideEyebrow = document.getElementById("gameGuideEyebrow");
+    const gameGuideTitle = document.getElementById("gameGuideTitle");
+    const gameGuideSummary = document.getElementById("gameGuideSummary");
+    const gameGuideGoalLabel = document.getElementById("gameGuideGoalLabel");
+    const gameGuideGoal = document.getElementById("gameGuideGoal");
+    const gameGuideControlLabel = document.getElementById("gameGuideControlLabel");
+    const gameGuideControl = document.getElementById("gameGuideControl");
+    const gameGuideWinLabel = document.getElementById("gameGuideWinLabel");
+    const gameGuideWin = document.getElementById("gameGuideWin");
+    const gameGuidePlayButton = document.getElementById("gameGuidePlayButton");
+    const guideGomokuLinks = document.getElementById("guideGomokuLinks");
+    const guideGomokuPoints = document.getElementById("guideGomokuPoints");
+    const guideGomokuWinningLine = document.getElementById("guideGomokuWinningLine");
 
     const players = {
       player: { label: "あなた", className: "player" },
@@ -2543,6 +2965,85 @@
       }
     };
 
+    const gameGuideCopy = {
+      ja: {
+        labels: {
+          eyebrow: "HOW TO PLAY · 遊び方",
+          goal: "目的",
+          control: "操作",
+          win: "勝ち方",
+          clear: "クリア",
+          play: "盤面でこのゲームを始める →"
+        },
+        gomoku: {
+          title: "立体五目並べ",
+          summary: "{size}つの断面を行き来して、立方体の一直線を作る対戦ゲームです。",
+          goal: "自分のコマを立方体の一直線に並べる",
+          control: "断面の空いているマスをタップ。立体タブで全体も確認できます",
+          win: "先に{size}つのコマを、縦・横・奥行き・斜めのどれかでそろえる"
+        },
+        minesweeper: {
+          title: "立体マインスイーパ",
+          summary: "数字のヒントを立体の26方向まで読み、爆弾を避けて進みます。",
+          goal: "爆弾がないすべてのマスを開く",
+          control: "マスをタップして開く。爆弾候補は旗モードでマーク",
+          win: "爆弾を一度も開かず、安全なマスをすべて開く"
+        },
+        hideout: {
+          title: "立体かくれんぼ",
+          summary: "5階建ての立体マップで、隠れる側と探す側を交代で操作します。",
+          goal: "隠れる側は逃げ、探す側は相手のマスへたどり着く",
+          control: "隣のマスへ移動。角のエレベーターで階を上下します",
+          win: "探す側が見える3×3の範囲を使い、隠れる側を捕まえる"
+        },
+        battleship: {
+          title: "立体バトルシップ",
+          summary: "4×4×4の海に艦を隠し、相手の座標を予測する2人対戦です。",
+          goal: "相手が隠した4隻の艦の座標をすべて見つける",
+          control: "最初に艦を配置し、交代で攻撃する座標をタップ",
+          win: "命中・外れの記録を手がかりに、先に相手の4隻すべてへ命中させる"
+        }
+      },
+      en: {
+        labels: {
+          eyebrow: "HOW TO PLAY",
+          goal: "GOAL",
+          control: "CONTROL",
+          win: "WIN",
+          clear: "CLEAR",
+          play: "PLAY THIS GAME ON THE BOARD →"
+        },
+        gomoku: {
+          title: "3D Gomoku",
+          summary: "Move between {size} layers and build a straight line through the cube before your opponent.",
+          goal: "Line up your pieces in any straight direction through the cube.",
+          control: "Tap an empty cell on a layer. Use the 3D tab to check the whole cube.",
+          win: "Connect {size} first—across, down, through depth, or diagonally."
+        },
+        minesweeper: {
+          title: "3D Minesweeper",
+          summary: "Read number clues in all 26 surrounding directions and uncover the cube without hitting a mine.",
+          goal: "Open every cell that does not contain a mine.",
+          control: "Tap to open a cell. Turn on Flag Mode to mark a suspected mine.",
+          win: "Reveal all safe cells without opening a single mine."
+        },
+        hideout: {
+          title: "3D Hide and Seek",
+          summary: "Take turns hiding and seeking across a five-floor 3D map.",
+          goal: "The hider escapes while the seeker tries to reach the hider's cell.",
+          control: "Move to a neighboring cell. Use the corner elevator to change floors.",
+          win: "Use the seeker's visible 3×3 area to track down and catch the hider."
+        },
+        battleship: {
+          title: "3D Battleship",
+          summary: "Hide ships in a 4×4×4 ocean and predict your opponent's coordinates in a two-player duel.",
+          goal: "Find all four coordinates where your opponent hid ships.",
+          control: "Place your ships, then take turns tapping a coordinate to attack.",
+          win: "Use hit and miss history to strike all four enemy ships first."
+        }
+      }
+    };
+
     function text(key) {
       return uiText[currentLanguage][key] || uiText.ja[key] || key;
     }
@@ -2559,8 +3060,127 @@
 
       nativeTabs.postMessage({
         selected: mobileTab,
-        titles: [text("board"), text("cube"), text("game"), text("settings")]
+        titles: [text("board"), text("cube"), text("game"), text("settings")],
+        theme: currentTheme
       });
+    }
+
+    function applyThemeChrome(theme) {
+      const chrome = {
+        neon: {
+          color: "#070916",
+          background: "linear-gradient(135deg, #091022, #13142d)"
+        },
+        minimal: {
+          color: "#f6f7f9",
+          background: "linear-gradient(135deg, #f6f7f9, #edf1f5)"
+        },
+        paper: {
+          color: "#fbf6ed",
+          background: "linear-gradient(135deg, #fbf6ed, #f3ecde)"
+        }
+      }[theme] || {
+        color: "#070916",
+        background: "linear-gradient(135deg, #091022, #13142d)"
+      };
+
+      document.documentElement.style.background = chrome.background;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", chrome.color);
+    }
+
+    function renderGomokuGuideGraphic() {
+      const size = [3, 5].includes(boardSize) ? boardSize : 3;
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const normalized = index => index / (size - 1) * 2 - 1;
+      const project = (x, y, z) => {
+        const projectedX = normalized(x);
+        const projectedY = normalized(y);
+        const projectedZ = normalized(z);
+        return {
+          x: 110 + (projectedX - projectedY) * 40,
+          y: 90 + (projectedX + projectedY) * 18 - projectedZ * 45
+        };
+      };
+      const appendLine = (parent, start, end, className) => {
+        const line = document.createElementNS(svgNamespace, "line");
+        line.setAttribute("x1", start.x);
+        line.setAttribute("y1", start.y);
+        line.setAttribute("x2", end.x);
+        line.setAttribute("y2", end.y);
+        line.setAttribute("class", className);
+        parent.appendChild(line);
+      };
+      const appendPoint = (parent, position, radius, className) => {
+        const point = document.createElementNS(svgNamespace, "circle");
+        point.setAttribute("cx", position.x);
+        point.setAttribute("cy", position.y);
+        point.setAttribute("r", radius);
+        point.setAttribute("class", className);
+        parent.appendChild(point);
+      };
+
+      guideGomokuLinks.replaceChildren();
+      guideGomokuPoints.replaceChildren();
+      guideGomokuWinningLine.replaceChildren();
+
+      for (let z = 0; z < size; z++) {
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const current = project(x, y, z);
+            if (x < size - 1) {
+              appendLine(guideGomokuLinks, current, project(x + 1, y, z), "guide-gomoku-link");
+            }
+            if (y < size - 1) {
+              appendLine(guideGomokuLinks, current, project(x, y + 1, z), "guide-gomoku-link");
+            }
+            if (z < size - 1) {
+              appendLine(guideGomokuLinks, current, project(x, y, z + 1), "guide-gomoku-link");
+            }
+            appendPoint(guideGomokuPoints, current, size === 3 ? 2.4 : 1.2, "guide-gomoku-point");
+          }
+        }
+      }
+
+      const diagonal = Array.from({ length: size }, (_, index) =>
+        project(index, size - 1 - index, index)
+      );
+      appendLine(
+        guideGomokuWinningLine,
+        diagonal[0],
+        diagonal[diagonal.length - 1],
+        "guide-gomoku-win-line"
+      );
+      diagonal.forEach(position => {
+        appendPoint(
+          guideGomokuWinningLine,
+          position,
+          size === 3 ? 6.5 : 4.4,
+          "guide-gomoku-win-piece"
+        );
+      });
+    }
+
+    function updateGameGuide() {
+      const languageCopy = gameGuideCopy[currentLanguage] || gameGuideCopy.ja;
+      const copy = languageCopy[appMode] || languageCopy.gomoku;
+      const withBoardSize = value => value.replaceAll("{size}", String(boardSize));
+
+      gameGuide.dataset.game = appMode;
+      gameGuide.dataset.boardSize = String(boardSize);
+      renderGomokuGuideGraphic();
+      gameGuideEyebrow.textContent = languageCopy.labels.eyebrow;
+      gameGuideTitle.textContent = copy.title;
+      gameGuideSummary.textContent = withBoardSize(copy.summary);
+      gameGuideGoalLabel.textContent = languageCopy.labels.goal;
+      gameGuideGoal.textContent = withBoardSize(copy.goal);
+      gameGuideControlLabel.textContent = languageCopy.labels.control;
+      gameGuideControl.textContent = withBoardSize(copy.control);
+      gameGuideWinLabel.textContent = appMode === "minesweeper"
+        ? languageCopy.labels.clear
+        : languageCopy.labels.win;
+      gameGuideWin.textContent = withBoardSize(copy.win);
+      gameGuidePlayButton.textContent = languageCopy.labels.play;
+      gameGuide.setAttribute("aria-label", copy.title + (isEnglish() ? " instructions" : "の遊び方"));
     }
 
     function applyLanguageChrome() {
@@ -2606,6 +3226,7 @@
       supportLink.firstElementChild.textContent = text("support");
       supportLink.href = "support.html?lang=" + currentLanguage;
       legalLinksDescription.textContent = text("legalLinksDescription");
+      updateGameGuide();
 
       botDifficultyButtons.forEach(button => {
         button.textContent = text(button.dataset.botDifficulty);
@@ -4745,12 +5366,15 @@
         return;
       }
 
+      const keepGuideOpen = mobileTab === "game";
       haptics.selection();
       clearInterval(hideoutTimer);
       clearInterval(hideoutPassTimer);
       appMode = mode;
       autoPlayToggle.checked = false;
-      setMobileTab("board", false);
+      if (!keepGuideOpen) {
+        setMobileTab("board", false);
+      }
       startNewGame();
     }
 
@@ -4806,8 +5430,10 @@
       }
       currentTheme = theme;
       document.body.dataset.theme = theme;
+      applyThemeChrome(theme);
       localStorage.setItem(themeStorageKey, theme);
       updateControls();
+      syncNativeTabBar();
       if (outcome && appMode === "gomoku") {
         requestAnimationFrame(drawProbabilityChart);
       }
@@ -4924,6 +5550,7 @@
     minesweeperAppButton.addEventListener("click", () => setAppMode("minesweeper"));
     hideoutAppButton.addEventListener("click", () => setAppMode("hideout"));
     battleshipAppButton.addEventListener("click", () => setAppMode("battleship"));
+    gameGuidePlayButton.addEventListener("click", () => setMobileTab("board"));
     randomFleetButton.addEventListener("click", autoPlaceBattleshipFleet);
     flagButton.addEventListener("click", () => {
       haptics.selection();

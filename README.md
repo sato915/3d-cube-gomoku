@@ -1,6 +1,6 @@
-# 3D Cube Gomoku
+# 3D Cube Games
 
-3D cube gomoku game playable in a browser.
+A collection of 3D cube games playable in a browser, on iOS, and on Android.
 
 ## Features
 
