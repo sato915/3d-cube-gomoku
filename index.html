@@ -25,6 +25,9 @@
       --empty: rgba(255, 255, 255, 0.045);
       --shadow: 0 18px 50px rgba(0, 0, 0, 0.34);
       --font-rounded: ui-rounded, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-game: "Trebuchet MS", "Arial Rounded MT Bold", ui-rounded, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+      --soft-glow: 0 0 10px color-mix(in srgb, var(--player) 48%, transparent), 0 0 24px color-mix(in srgb, var(--player) 24%, transparent);
+      --warm-glow: 0 0 12px color-mix(in srgb, var(--win) 42%, transparent), 0 0 26px color-mix(in srgb, var(--player) 18%, transparent);
     }
 
     body[data-theme="minimal"] {
@@ -189,87 +192,182 @@
       bottom: max(96px, 12vh);
       width: min(420px, 46vw);
       height: 180px;
-      opacity: 0.38;
-      filter: drop-shadow(0 24px 34px rgba(0, 0, 0, 0.42));
+      opacity: 0.58;
+      perspective: 520px;
+      filter:
+        drop-shadow(0 24px 34px rgba(0, 0, 0, 0.58))
+        drop-shadow(0 0 20px rgba(132, 224, 255, 0.12));
       animation: shipSway 4.8s ease-in-out infinite;
       transform-origin: 50% 75%;
     }
 
+    .lego-battleship::before {
+      content: "";
+      position: absolute;
+      left: 2%;
+      right: 6%;
+      bottom: 9%;
+      height: 12%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(132, 224, 255, 0.36), transparent 70%);
+      filter: blur(2px);
+    }
+
+    .lego-battleship::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      top: 55%;
+      width: 76%;
+      height: 18%;
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-14deg) rotate(-2deg);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
     .lego-block {
       position: absolute;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 7px;
+      border: 1px solid rgba(226, 237, 245, 0.26);
+      border-radius: 3px;
       background:
-        radial-gradient(circle at 25% 22%, rgba(255, 255, 255, 0.68), transparent 15%),
-        linear-gradient(145deg, #38e8ff, #1877a6);
+        linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent 34%),
+        linear-gradient(145deg, #d6e0e8, #6f7f8d 58%, #26313d);
       box-shadow:
-        inset -9px -11px 16px rgba(0, 0, 0, 0.28),
-        inset 5px 5px 10px rgba(255, 255, 255, 0.22);
+        inset -10px -12px 18px rgba(0, 0, 0, 0.34),
+        inset 5px 5px 10px rgba(255, 255, 255, 0.18),
+        0 0 18px rgba(132, 224, 255, 0.08);
     }
 
     .lego-block::after {
       content: "";
       position: absolute;
-      left: 18%;
-      top: 16%;
-      width: 18%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.42);
-      box-shadow: 38px 0 0 rgba(255, 255, 255, 0.3);
+      left: 16%;
+      right: 16%;
+      top: 30%;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.38);
+      box-shadow: 0 9px 0 rgba(0, 0, 0, 0.16);
     }
 
     .lego-block.hull-a {
-      left: 5%;
-      top: 52%;
-      width: 72%;
-      height: 30%;
-      background: linear-gradient(145deg, #38e8ff, #1e789d);
-      transform: skewX(-12deg);
+      left: 2%;
+      top: 56%;
+      width: 91%;
+      height: 25%;
+      border-radius: 6px 20px 22px 30px;
+      background:
+        linear-gradient(12deg, transparent 0 52%, rgba(255, 255, 255, 0.16) 53% 61%, transparent 62%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.26), transparent 34%),
+        linear-gradient(180deg, #aeb9c3 0 42%, #687684 43% 72%, #26313d 73% 100%);
+      clip-path: polygon(0 9%, 78% 0, 100% 40%, 91% 100%, 10% 100%);
+      transform: rotateX(10deg) skewX(-4deg);
+      transform-origin: 50% 100%;
+      box-shadow:
+        inset 0 8px 0 rgba(255, 255, 255, 0.18),
+        inset -18px -18px 24px rgba(0, 0, 0, 0.36),
+        0 14px 22px rgba(0, 0, 0, 0.28);
     }
 
     .lego-block.hull-b {
-      left: 38%;
+      left: 12%;
       top: 47%;
-      width: 52%;
-      height: 25%;
-      background: linear-gradient(145deg, #ffd35a, #ad7c1b);
-      transform: skewX(10deg);
+      width: 70%;
+      height: 11%;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(90deg, rgba(20, 28, 38, 0.32) 0 2px, transparent 2px 24px),
+        linear-gradient(12deg, transparent 0 49%, rgba(255, 255, 255, 0.22) 50% 58%, transparent 59%),
+        linear-gradient(180deg, #c8d2dc, #7a8794 74%, #46515e);
+      clip-path: polygon(5% 0, 100% 0, 92% 100%, 0 100%);
+      transform: rotateX(16deg) skewX(-8deg);
+      transform-origin: 50% 100%;
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.2),
+        inset -12px -10px 14px rgba(0, 0, 0, 0.28),
+        0 8px 14px rgba(0, 0, 0, 0.2);
     }
 
     .lego-block.deck {
-      left: 34%;
-      top: 33%;
-      width: 26%;
-      height: 22%;
-      background: linear-gradient(145deg, #f4f8fb, #91a8b8);
+      left: 37%;
+      top: 30%;
+      width: 19%;
+      height: 21%;
+      border-radius: 3px 3px 1px 1px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.26) 0 5px, transparent 5px 11px),
+        linear-gradient(145deg, #dfe7ee, #7d8b98 72%, #3b4652);
+      transform: rotateX(13deg) skewX(-5deg);
+      transform-origin: 50% 100%;
+      box-shadow:
+        -62px 28px 0 -13px #808d9a,
+        70px 30px 0 -13px #808d9a,
+        inset 0 6px 0 rgba(255, 255, 255, 0.2),
+        inset -8px -10px 14px rgba(0, 0, 0, 0.28),
+        0 8px 12px rgba(0, 0, 0, 0.22);
     }
 
     .lego-block.bridge {
-      left: 44%;
-      top: 17%;
-      width: 16%;
-      height: 19%;
-      background: linear-gradient(145deg, #ff89a2, #a93752);
+      left: 42%;
+      top: 12%;
+      width: 15%;
+      height: 22%;
+      border-radius: 2px;
+      background:
+        repeating-linear-gradient(90deg, rgba(240, 250, 255, 0.5) 0 4px, transparent 4px 10px),
+        linear-gradient(145deg, #e7eef4, #7e8d9b 68%, #303b48);
+      clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+      transform: rotateX(10deg) skewX(-3deg);
+      transform-origin: 50% 100%;
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.24),
+        inset -8px -10px 12px rgba(0, 0, 0, 0.28),
+        0 8px 12px rgba(0, 0, 0, 0.24);
     }
 
     .lego-block.turret {
-      left: 62%;
-      top: 29%;
-      width: 16%;
-      height: 12%;
-      background: linear-gradient(145deg, #b7c0ce, #647184);
+      left: 66%;
+      top: 38%;
+      width: 12%;
+      height: 9%;
+      border-radius: 999px 999px 4px 4px;
+      background: linear-gradient(145deg, #e5edf2, #6f7b89 72%, #333d49);
+      box-shadow:
+        -182px 9px 0 -1px #6f7b89,
+        -86px -3px 0 -1px #7d8996,
+        inset 0 4px 0 rgba(255, 255, 255, 0.24),
+        inset -6px -7px 10px rgba(0, 0, 0, 0.28),
+        0 6px 9px rgba(0, 0, 0, 0.24);
     }
 
     .lego-block.turret::before {
       content: "";
       position: absolute;
-      right: -55%;
+      right: -116%;
       top: 38%;
-      width: 70%;
-      height: 22%;
+      width: 132%;
+      height: 16%;
       border-radius: 999px;
-      background: #b7c0ce;
+      background: linear-gradient(90deg, #d8e0e7, #7a8795);
+      box-shadow:
+        -188px 8px 0 0 #7a8795,
+        -88px -4px 0 0 #87939f,
+        0 0 7px rgba(255, 255, 255, 0.24);
+    }
+
+    .lego-block.bridge::before {
+      content: "";
+      position: absolute;
+      left: 46%;
+      bottom: 100%;
+      width: 2px;
+      height: 42px;
+      background: rgba(230, 247, 255, 0.82);
+      box-shadow:
+        10px 14px 0 -1px rgba(230, 247, 255, 0.7),
+        -18px 20px 0 -1px rgba(230, 247, 255, 0.58);
     }
 
     @keyframes shipSway {
@@ -296,15 +394,18 @@
       border-radius: 8px;
       color: var(--text);
       background: rgba(132, 224, 255, 0.1);
-      font-family: inherit;
-      font-weight: 650;
+      font-family: var(--font-game);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 10px color-mix(in srgb, var(--player) 26%, transparent);
       cursor: pointer;
-      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
     }
 
     button:hover {
       transform: translateY(-1px);
       background: rgba(132, 224, 255, 0.16);
+      box-shadow: var(--soft-glow);
     }
 
     button:active {
@@ -354,20 +455,30 @@
     h1 {
       margin: 0;
       font-size: clamp(2rem, 6vw, 4rem);
-      font-weight: 700;
+      font-family: var(--font-game);
+      font-weight: 900;
       line-height: 0.98;
-      letter-spacing: 0;
-      text-shadow: 0 0 22px rgba(56, 232, 255, 0.5);
+      letter-spacing: 0.03em;
+      color: transparent;
+      background: linear-gradient(180deg, #ffffff 0%, var(--win) 44%, var(--player) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-stroke: 1px color-mix(in srgb, var(--player) 30%, transparent);
+      text-shadow: var(--warm-glow);
     }
 
     body[data-theme="minimal"] h1,
     body[data-theme="paper"] h1 {
-      text-shadow: none;
+      color: var(--text);
+      background: none;
+      -webkit-text-stroke: 0;
+      text-shadow: 0 1px 0 color-mix(in srgb, var(--win) 30%, transparent);
     }
 
     .tagline {
       margin: 8px 0 0;
       color: var(--muted);
+      font-weight: 600;
       line-height: 1.45;
     }
 
@@ -390,13 +501,18 @@
       display: block;
       color: var(--muted);
       font-size: 0.75rem;
+      font-family: var(--font-game);
+      font-weight: 800;
     }
 
     .score strong {
       display: block;
       margin-top: 4px;
       color: var(--player);
+      font-family: var(--font-game);
       font-size: 1.25rem;
+      font-weight: 900;
+      text-shadow: var(--soft-glow);
     }
 
     .board-panel,
@@ -436,8 +552,10 @@
     .status-text {
       margin: 0;
       color: var(--text);
-      font-weight: 650;
+      font-family: var(--font-rounded);
+      font-weight: 750;
       line-height: 1.45;
+      text-shadow: 0 0 12px color-mix(in srgb, var(--player) 16%, transparent);
     }
 
     .turn-mark {
@@ -618,8 +736,10 @@
     }
 
     .cell.battleship-ship {
-      border-color: var(--player);
-      background: color-mix(in srgb, var(--player) 14%, transparent);
+      border-color: rgba(186, 221, 236, 0.8);
+      background:
+        radial-gradient(circle at 50% 52%, rgba(132, 224, 255, 0.18), transparent 58%),
+        rgba(10, 20, 32, 0.58);
       color: #ffffff;
       font-size: 1.58rem;
       font-weight: 800;
@@ -631,14 +751,39 @@
     .cell.battleship-ship::after {
       content: "";
       position: absolute;
-      width: 40%;
-      height: 4px;
-      right: 17%;
-      top: 36%;
-      border-radius: 999px;
-      background: #ffffff;
-      box-shadow: 0 0 7px rgba(255, 255, 255, 0.52);
-      transform: rotate(-8deg);
+      width: 68%;
+      height: 28%;
+      left: 16%;
+      top: 39%;
+      border-radius: 3px 12px 12px 5px;
+      background:
+        linear-gradient(18deg, transparent 0 52%, rgba(255, 255, 255, 0.22) 53% 63%, transparent 64%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0 24%, transparent 25%),
+        linear-gradient(180deg, #aab5bf 0 46%, #5d6a77 47% 75%, #222c38 76% 100%);
+      clip-path: polygon(0 18%, 78% 12%, 100% 45%, 86% 88%, 9% 88%);
+      transform: rotateX(14deg) skewX(-5deg);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.2),
+        inset -8px -8px 10px rgba(0, 0, 0, 0.32),
+        0 6px 9px rgba(0, 0, 0, 0.24),
+        0 0 15px rgba(132, 224, 255, 0.24);
+    }
+
+    .cell.battleship-ship::before {
+      content: "";
+      position: absolute;
+      left: 43%;
+      top: 27%;
+      width: 13%;
+      height: 18%;
+      border-radius: 2px 2px 1px 1px;
+      background: linear-gradient(145deg, #e9f0f5, #768493);
+      box-shadow:
+        18px 12px 0 -5px #8d99a5,
+        -24px 18px 0 -6px #7a8794,
+        24px 20px 0 -8px #dce8ef,
+        inset -4px -5px 7px rgba(0, 0, 0, 0.28),
+        0 5px 7px rgba(0, 0, 0, 0.24);
     }
 
     .cell.battleship-hit {
@@ -706,10 +851,12 @@
       color: #061018;
       background: var(--player);
       border-color: var(--player);
-      box-shadow: 0 0 20px rgba(56, 232, 255, 0.38);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.48);
+      box-shadow: 0 0 20px rgba(56, 232, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.42);
     }
 
     .mode-tabs,
+    .language-tabs,
     .difficulty-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -730,18 +877,23 @@
     }
 
     .mode-tab,
+    .language-tab,
     .difficulty-tab {
       min-height: 38px;
       border-color: transparent;
       background: transparent;
       box-shadow: none;
+      font-size: 0.88rem;
     }
 
     .mode-tab.active,
+    .language-tab.active,
     .difficulty-tab.active {
       color: #061018;
       background: var(--player);
       border-color: var(--player);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
     }
 
     .app-tabs {
@@ -760,12 +912,15 @@
       border-color: transparent;
       background: transparent;
       box-shadow: none;
+      font-size: 0.84rem;
     }
 
     .app-tab.active {
       color: #061018;
       background: var(--player);
       border-color: var(--player);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
     }
 
     .theme-tabs {
@@ -791,6 +946,8 @@
       color: #061018;
       background: var(--player);
       border-color: var(--player);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
     }
 
     .size-tabs {
@@ -809,12 +966,15 @@
       border-color: transparent;
       background: transparent;
       box-shadow: none;
+      font-size: 0.88rem;
     }
 
     .size-tab.active {
       color: #061018;
       background: var(--player);
       border-color: var(--player);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
     }
 
     .toggle {
@@ -854,6 +1014,35 @@
       contain: layout paint;
     }
 
+    .cube-reset-button {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      width: 44px;
+      min-height: 44px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 50%;
+      color: var(--text);
+      background: rgba(6, 16, 24, 0.72);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .cube-reset-button svg {
+      width: 21px;
+      height: 21px;
+      pointer-events: none;
+    }
+
+    .cube-reset-button:focus-visible {
+      outline: 2px solid var(--player);
+      outline-offset: 2px;
+    }
+
     .result-banner {
       display: none;
       margin-bottom: 16px;
@@ -872,7 +1061,11 @@
     .result-banner strong {
       display: block;
       margin-bottom: 4px;
+      font-family: var(--font-game);
       font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-shadow: var(--warm-glow);
     }
 
     .result-banner p {
@@ -1098,12 +1291,14 @@
     body[data-theme="minimal"] .primary,
     body[data-theme="minimal"] .app-tab.active,
     body[data-theme="minimal"] .mode-tab.active,
+    body[data-theme="minimal"] .language-tab.active,
     body[data-theme="minimal"] .difficulty-tab.active,
     body[data-theme="minimal"] .theme-tab.active,
     body[data-theme="minimal"] .size-tab.active,
     body[data-theme="paper"] .primary,
     body[data-theme="paper"] .app-tab.active,
     body[data-theme="paper"] .mode-tab.active,
+    body[data-theme="paper"] .language-tab.active,
     body[data-theme="paper"] .difficulty-tab.active,
     body[data-theme="paper"] .theme-tab.active,
     body[data-theme="paper"] .size-tab.active {
@@ -1119,6 +1314,7 @@
     body[data-theme="minimal"] .toggle,
     body[data-theme="minimal"] .app-tabs,
     body[data-theme="minimal"] .mode-tabs,
+    body[data-theme="minimal"] .language-tabs,
     body[data-theme="minimal"] .difficulty-tabs,
     body[data-theme="minimal"] .theme-tabs,
     body[data-theme="minimal"] .size-tabs,
@@ -1128,6 +1324,7 @@
     body[data-theme="paper"] .toggle,
     body[data-theme="paper"] .app-tabs,
     body[data-theme="paper"] .mode-tabs,
+    body[data-theme="paper"] .language-tabs,
     body[data-theme="paper"] .difficulty-tabs,
     body[data-theme="paper"] .theme-tabs,
     body[data-theme="paper"] .size-tabs {
@@ -1316,29 +1513,103 @@
     }
 
     .cube-point.hideout-elevator {
-      border-radius: 7px;
-      border-color: var(--win);
+      border-radius: 5px;
+      border-color: rgba(255, 226, 127, 0.82);
       background:
-        linear-gradient(135deg, rgba(255, 255, 255, 0.58), transparent 30%),
-        linear-gradient(145deg, var(--win), color-mix(in srgb, var(--win) 55%, #000000));
+        linear-gradient(90deg, transparent 48%, rgba(48, 38, 12, 0.42) 49% 51%, transparent 52%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.72), transparent 26%),
+        linear-gradient(180deg, #ffe9a3 0 18%, #d3a836 19% 62%, #6f5315 63% 100%);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.34),
+        inset -7px -8px 10px rgba(0, 0, 0, 0.36),
+        inset 7px 0 0 rgba(255, 255, 255, 0.1),
+        0 9px 13px rgba(0, 0, 0, 0.28),
+        0 0 18px rgba(255, 211, 90, 0.42);
       opacity: 1;
+    }
+
+    .cube-point.hideout-elevator::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      top: 7px;
+      bottom: 4px;
+      border-radius: 2px;
+      border: 1px solid rgba(42, 31, 9, 0.38);
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 45%, rgba(40, 30, 10, 0.38) 46% 54%, rgba(0, 0, 0, 0.14) 55% 100%),
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0 2px, transparent 2px 6px);
+      box-shadow: inset -3px -4px 5px rgba(0, 0, 0, 0.26);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cube-point.hideout-elevator::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 3px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 250, 210, 0.92);
+      box-shadow: 0 0 8px rgba(255, 230, 126, 0.82);
+      pointer-events: none;
+      z-index: 2;
     }
 
     .cube-point.hideout-obstacle {
-      border-radius: 7px;
-      border-color: rgba(190, 200, 214, 0.5);
+      border-radius: 4px;
+      border-color: rgba(190, 200, 214, 0.62);
       background:
-        linear-gradient(135deg, rgba(255, 255, 255, 0.34), transparent 32%),
-        linear-gradient(145deg, #a5afbd, #4b5563);
+        linear-gradient(135deg, rgba(255, 255, 255, 0.38), transparent 29%),
+        repeating-linear-gradient(0deg, transparent 0 8px, rgba(18, 24, 32, 0.24) 8px 10px),
+        linear-gradient(145deg, #aab3bf 0 44%, #687482 45% 70%, #323c49 71% 100%);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.18),
+        inset -8px -9px 10px rgba(0, 0, 0, 0.38),
+        0 10px 15px rgba(0, 0, 0, 0.3),
+        0 0 10px rgba(170, 190, 210, 0.16);
       opacity: 1;
     }
 
-    .cube-point.battleship-ship {
-      border-radius: 7px;
-      border-color: var(--player);
+    .cube-point.hideout-obstacle::before {
+      content: "";
+      position: absolute;
+      inset: 5px 4px 4px;
+      border-radius: 2px;
       background:
-        linear-gradient(135deg, rgba(255, 255, 255, 0.68), transparent 28%),
-        linear-gradient(145deg, var(--player), color-mix(in srgb, var(--player) 54%, #000000));
+        linear-gradient(132deg, transparent 0 38%, rgba(36, 44, 54, 0.64) 39% 44%, transparent 45%),
+        linear-gradient(28deg, transparent 0 58%, rgba(255, 255, 255, 0.16) 59% 64%, transparent 65%);
+      box-shadow:
+        -3px 2px 0 -1px rgba(40, 48, 58, 0.44),
+        5px -2px 0 -2px rgba(255, 255, 255, 0.2);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cube-point.hideout-elevator .cube-number,
+    .cube-point.hideout-obstacle .cube-number {
+      z-index: 3;
+      color: #ffffff;
+      font-size: 0.66rem;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.72);
+    }
+
+    .cube-point.battleship-ship {
+      border-radius: 4px 14px 14px 5px;
+      border-color: rgba(186, 221, 236, 0.78);
+      background:
+        linear-gradient(18deg, transparent 0 52%, rgba(255, 255, 255, 0.22) 53% 63%, transparent 64%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.64), transparent 28%),
+        linear-gradient(180deg, #aeb9c3 0 44%, #626f7c 45% 73%, #1f2833 74% 100%);
+      clip-path: polygon(0 18%, 78% 12%, 100% 46%, 84% 86%, 8% 86%);
+      transform: rotateX(12deg) skewX(-5deg);
+      box-shadow:
+        inset 0 5px 0 rgba(255, 255, 255, 0.22),
+        inset -7px -8px 10px rgba(0, 0, 0, 0.32),
+        0 7px 10px rgba(0, 0, 0, 0.26);
       opacity: 1;
     }
 
@@ -1369,14 +1640,16 @@
     .cube-point.battleship-ship .cube-number::after {
       content: "";
       position: absolute;
-      width: 42%;
-      height: 3px;
-      right: 15%;
-      top: 35%;
-      border-radius: 999px;
-      background: #ffffff;
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.58);
-      transform: rotate(-8deg);
+      width: 28%;
+      height: 26%;
+      right: 34%;
+      top: 16%;
+      border-radius: 2px 2px 1px 1px;
+      background: linear-gradient(145deg, #edf3f7, #778593);
+      box-shadow:
+        17px 13px 0 -6px rgba(232, 241, 247, 0.92),
+        -18px 16px 0 -7px rgba(125, 137, 150, 0.96),
+        0 0 6px rgba(255, 255, 255, 0.4);
     }
 
     body[data-app-mode="battleship"] .cube-number {
@@ -1397,7 +1670,12 @@
 
     .info h3 {
       margin: 0 0 10px;
+      color: var(--text);
+      font-family: var(--font-game);
       font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-shadow: 0 0 12px color-mix(in srgb, var(--player) 18%, transparent);
     }
 
     .info p,
@@ -1411,7 +1689,9 @@
     .detail-stat {
       margin-bottom: 8px;
       color: var(--text);
-      font-weight: 700;
+      font-family: var(--font-game);
+      font-weight: 850;
+      text-shadow: 0 0 10px color-mix(in srgb, var(--win) 18%, transparent);
     }
 
     .legend-row {
@@ -1485,6 +1765,14 @@
     }
 
     @media (max-width: 640px) {
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) {
+        --panel: rgba(10, 16, 34, 0.94);
+        --line: rgba(159, 233, 255, 0.36);
+        --line-strong: rgba(173, 238, 255, 0.72);
+        --muted: #c1d3df;
+        --empty: rgba(255, 255, 255, 0.07);
+      }
+
       body {
         display: block;
         min-height: 100svh;
@@ -1502,6 +1790,15 @@
         padding: 12px;
       }
 
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) header,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .board-panel,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .side-panel {
+        background: color-mix(in srgb, var(--panel) 92%, #02040c);
+        box-shadow:
+          0 12px 30px rgba(0, 0, 0, 0.42),
+          inset 0 0 22px color-mix(in srgb, var(--player) 9%, transparent);
+      }
+
       h1 {
         font-size: 1.72rem;
         line-height: 1;
@@ -1512,6 +1809,14 @@
         font-size: 0.84rem;
       }
 
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .tagline,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .history,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .info p,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .score span {
+        color: var(--muted);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      }
+
       .score-strip {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
@@ -1520,6 +1825,14 @@
 
       .score {
         padding: 8px 9px;
+      }
+
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .score,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .status-bar,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .layer,
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .info {
+        border-color: rgba(173, 238, 255, 0.2);
+        background: rgba(255, 255, 255, 0.065);
       }
 
       .score strong {
@@ -1590,6 +1903,7 @@
 
       .app-tabs,
       .mode-tabs,
+      .language-tabs,
       .difficulty-tabs,
       .theme-tabs,
       .size-tabs {
@@ -1600,6 +1914,7 @@
 
       .app-tab,
       .mode-tab,
+      .language-tab,
       .difficulty-tab,
       .theme-tab,
       .size-tab {
@@ -1643,11 +1958,27 @@
         display: none;
       }
 
+      body[data-mobile-tab="game"] .board-panel {
+        display: none;
+      }
+
+      body[data-mobile-tab="game"] .cube-viewer {
+        display: none;
+      }
+
+      body[data-mobile-tab="game"] .side-panel > :not(.app-tabs) {
+        display: none;
+      }
+
       body[data-mobile-tab="settings"] .board-panel {
         display: none;
       }
 
       body[data-mobile-tab="settings"] .cube-viewer {
+        display: none;
+      }
+
+      body[data-mobile-tab="settings"] .app-tabs {
         display: none;
       }
 
@@ -1689,7 +2020,7 @@
         bottom: 0;
         z-index: 40;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 6px;
         padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
         border-top: 1px solid var(--line);
@@ -1697,19 +2028,59 @@
         backdrop-filter: blur(16px);
       }
 
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .mobile-tabbar {
+        border-top-color: rgba(173, 238, 255, 0.34);
+        background: rgba(6, 10, 24, 0.96);
+        box-shadow: 0 -12px 26px rgba(0, 0, 0, 0.38);
+      }
+
       .mobile-tab {
         min-height: 52px;
         border-color: transparent;
         background: transparent;
         box-shadow: none;
-        font-size: 0.82rem;
+        font-family: var(--font-game);
+        font-size: 0.76rem;
+        font-weight: 850;
+      }
+
+      body:not([data-theme="minimal"]):not([data-theme="paper"]) .mobile-tab {
+        color: #dcefff;
       }
 
       .mobile-tab.active {
         color: #061018;
         background: var(--player);
         border-color: var(--player);
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), var(--soft-glow);
       }
+
+      html.native-ios-tabs body {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      }
+    }
+
+    html.native-ios-tabs .mobile-tabbar {
+      display: none;
+    }
+
+    html.native-ios-tabs body[data-mobile-tab="board"] .side-panel,
+    html.native-ios-tabs body[data-mobile-tab="cube"] .board-panel,
+    html.native-ios-tabs body[data-mobile-tab="game"] .board-panel,
+    html.native-ios-tabs body[data-mobile-tab="settings"] .board-panel {
+      display: none;
+    }
+
+    html.native-ios-tabs body[data-mobile-tab="cube"] .side-panel > :not(.cube-viewer),
+    html.native-ios-tabs body[data-mobile-tab="game"] .side-panel > :not(.app-tabs) {
+      display: none;
+    }
+
+    html.native-ios-tabs body[data-mobile-tab="game"] .cube-viewer,
+    html.native-ios-tabs body[data-mobile-tab="settings"] .cube-viewer,
+    html.native-ios-tabs body[data-mobile-tab="settings"] .app-tabs {
+      display: none;
     }
   </style>
 </head>
@@ -1812,12 +2183,23 @@
         <button class="theme-tab" type="button" data-theme-choice="paper">ペーパー</button>
       </div>
 
+      <div class="language-tabs" role="group" aria-label="言語">
+        <button class="language-tab active" type="button" data-language-choice="ja">日本語</button>
+        <button class="language-tab" type="button" data-language-choice="en">English</button>
+      </div>
+
       <label class="toggle">
         <span>自動対戦</span>
         <input id="autoPlayToggle" type="checkbox" />
       </label>
 
       <div class="cube-viewer" id="cubeViewer" aria-label="立体盤面">
+        <button id="cubeResetButton" class="cube-reset-button" type="button" aria-label="向きをリセット" title="向きをリセット" aria-controls="cubeScene">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.34 5.66" />
+            <path d="M20 4v7h-7" />
+          </svg>
+        </button>
         <div class="cube-floor" aria-hidden="true"></div>
         <div class="cube-scene" id="cubeScene" aria-hidden="true"></div>
       </div>
@@ -1844,6 +2226,7 @@
   <nav class="mobile-tabbar" aria-label="表示切替">
     <button id="mobileBoardTab" class="mobile-tab active" type="button" data-mobile-tab="board">盤面</button>
     <button id="mobileCubeTab" class="mobile-tab" type="button" data-mobile-tab="cube">立体</button>
+    <button id="mobileGameTab" class="mobile-tab" type="button" data-mobile-tab="game">ゲーム</button>
     <button id="mobileSettingsTab" class="mobile-tab" type="button" data-mobile-tab="settings">設定</button>
   </nav>
 
@@ -1851,6 +2234,7 @@
     const layersElement = document.getElementById("layers");
     const cubeViewer = document.getElementById("cubeViewer");
     const cubeScene = document.getElementById("cubeScene");
+    const cubeResetButton = document.getElementById("cubeResetButton");
     const tagline = document.getElementById("tagline");
     const statusText = document.getElementById("statusText");
     const resultBanner = document.getElementById("resultBanner");
@@ -1870,6 +2254,7 @@
     const botWinsText = document.getElementById("botWins");
     const moveCountText = document.getElementById("moveCount");
     const autoPlayToggle = document.getElementById("autoPlayToggle");
+    const newGameButton = document.getElementById("newGameButton");
     const hintButton = document.getElementById("hintButton");
     const randomFleetButton = document.getElementById("randomFleetButton");
     const botMoveButton = document.getElementById("botMoveButton");
@@ -1889,6 +2274,7 @@
     const mobileElevatorDownButton = document.getElementById("mobileElevatorDownButton");
     const mobileTabButtons = document.querySelectorAll("[data-mobile-tab]");
     const themeButtons = document.querySelectorAll("[data-theme-choice]");
+    const languageButtons = document.querySelectorAll("[data-language-choice]");
     const sizeButtons = document.querySelectorAll("[data-size-choice]");
     const botDifficultyButtons = document.querySelectorAll("[data-bot-difficulty]");
     const ruleText = document.getElementById("ruleText");
@@ -1901,6 +2287,7 @@
     const themeStorageKey = "cubeGomokuTheme";
     const sizeStorageKey = "cubeGomokuBoardSize";
     const botDifficultyStorageKey = "cubeGomokuBotDifficulty";
+    const languageStorageKey = "cubeGamesLanguage";
     let boardSize = getStoredBoardSize();
     let winningLines = buildWinningLines();
     let board;
@@ -1919,7 +2306,11 @@
     let hintsLeft = { player: 5, bot: 5 };
     let probabilityHistory = [];
     let currentTheme = localStorage.getItem(themeStorageKey) || "neon";
-    let cubeRotation = { x: -24, y: 38 };
+    let currentLanguage = ["ja", "en"].includes(localStorage.getItem(languageStorageKey))
+      ? localStorage.getItem(languageStorageKey)
+      : "ja";
+    const defaultCubeRotation = Object.freeze({ x: -24, y: 38 });
+    let cubeRotation = { ...defaultCubeRotation };
     let cubeDrag = null;
     let cubeRotationFrame = null;
     let appMode = "gomoku";
@@ -1933,6 +2324,218 @@
     let hideoutPassTimer = null;
     let hideoutPassSeconds = 0;
     let mobileTab = "board";
+
+    const nativeHaptics = (() => {
+      const capacitor = window.Capacitor;
+      if (!capacitor?.isNativePlatform?.()) {
+        return null;
+      }
+
+      return capacitor.Plugins?.Haptics || capacitor.registerPlugin?.("Haptics") || null;
+    })();
+
+    const haptics = {
+      async run(method, options, fallbackPattern) {
+        try {
+          if (nativeHaptics?.[method]) {
+            await nativeHaptics[method](options);
+          } else if (navigator.vibrate) {
+            navigator.vibrate(fallbackPattern);
+          }
+        } catch (_error) {
+          // Haptics are optional: unsupported devices should never block gameplay.
+        }
+      },
+      impact(style = "LIGHT") {
+        const patterns = { LIGHT: 20, MEDIUM: 40, HEAVY: 65 };
+        return this.run("impact", { style }, patterns[style] || patterns.LIGHT);
+      },
+      notification(type = "SUCCESS") {
+        const patterns = {
+          SUCCESS: [35, 65, 20],
+          WARNING: [30, 45, 30],
+          ERROR: [55, 45, 75]
+        };
+        return this.run("notification", { type }, patterns[type] || patterns.SUCCESS);
+      },
+      async selection() {
+        if (!nativeHaptics) {
+          return this.run("impact", { style: "LIGHT" }, 15);
+        }
+
+        try {
+          await nativeHaptics.selectionStart();
+          await nativeHaptics.selectionChanged();
+          await nativeHaptics.selectionEnd();
+        } catch (_error) {
+          // Keep UI controls responsive if haptics are unavailable.
+        }
+      }
+    };
+
+    const uiText = {
+      ja: {
+        scoreMoves: "手数",
+        appGomoku: "五目並べ",
+        appMinesweeper: "マインスイーパ",
+        appHideout: "かくれんぼ",
+        appBattleship: "バトルシップ",
+        newGame: "新しい対局",
+        randomFleet: "艦をおまかせ配置",
+        hint: "おまかせ一手",
+        botMove: "Botを動かす",
+        flagOff: "旗モード OFF",
+        flagOn: "旗モード ON",
+        upFloor: "上の階へ",
+        downFloor: "下の階へ",
+        botMode: "Bot対戦",
+        twoPlayerMode: "2人対戦",
+        easy: "イージー",
+        normal: "ノーマル",
+        hard: "ハード",
+        neon: "ネオン",
+        minimal: "ミニマル",
+        paper: "ペーパー",
+        autoPlay: "自動対戦",
+        pieces: "コマ",
+        rules: "ルール",
+        details: "詳細",
+        board: "盤面",
+        cube: "立体",
+        resetCube: "向きをリセット",
+        game: "ゲーム",
+        settings: "設定",
+        player: "あなた",
+        bot: "Bot",
+        first: "先手",
+        second: "後手",
+        seeker: "探す側",
+        hider: "隠れる側",
+        mines: "爆弾",
+        flags: "旗",
+        safe: "安全",
+        languageLabel: "言語"
+      },
+      en: {
+        scoreMoves: "Moves",
+        appGomoku: "3D Gomoku",
+        appMinesweeper: "Minesweeper",
+        appHideout: "Hide and Seek",
+        appBattleship: "Battleship",
+        newGame: "New Game",
+        randomFleet: "Auto-place Ships",
+        hint: "Smart Move",
+        botMove: "Move Bot",
+        flagOff: "Flag Mode OFF",
+        flagOn: "Flag Mode ON",
+        upFloor: "Up Floor",
+        downFloor: "Down Floor",
+        botMode: "Bot Match",
+        twoPlayerMode: "2 Players",
+        easy: "Easy",
+        normal: "Normal",
+        hard: "Hard",
+        neon: "Neon",
+        minimal: "Minimal",
+        paper: "Paper",
+        autoPlay: "Auto Play",
+        pieces: "Pieces",
+        rules: "Rules",
+        details: "Details",
+        board: "Board",
+        cube: "3D",
+        resetCube: "Reset orientation",
+        game: "Game",
+        settings: "Home",
+        player: "You",
+        bot: "Bot",
+        first: "First",
+        second: "Second",
+        seeker: "Seeker",
+        hider: "Hider",
+        mines: "Mines",
+        flags: "Flags",
+        safe: "Safe",
+        languageLabel: "Language"
+      }
+    };
+
+    function text(key) {
+      return uiText[currentLanguage][key] || uiText.ja[key] || key;
+    }
+
+    function isEnglish() {
+      return currentLanguage === "en";
+    }
+
+    function syncNativeTabBar() {
+      const nativeTabs = window.webkit?.messageHandlers?.nativeTabs;
+      if (!window.__nativeIOSTabs || !nativeTabs) {
+        return;
+      }
+
+      nativeTabs.postMessage({
+        selected: mobileTab,
+        titles: [text("board"), text("cube"), text("game"), text("settings")]
+      });
+    }
+
+    function applyLanguageChrome() {
+      document.documentElement.lang = currentLanguage;
+      document.querySelector(".score:nth-child(3) span").textContent = text("scoreMoves");
+      document.querySelector(".score-strip").setAttribute("aria-label", isEnglish() ? "Match stats" : "対戦成績");
+      document.querySelector(".board-panel").setAttribute("aria-label", isEnglish() ? "Layer boards" : "3層の盤面");
+      mobilePrimaryActions.setAttribute("aria-label", isEnglish() ? "Main actions" : "主要操作");
+      document.querySelector(".app-tabs").setAttribute("aria-label", isEnglish() ? "Game selector" : "ゲーム切替");
+      document.querySelector(".mode-tabs").setAttribute("aria-label", isEnglish() ? "Match mode" : "対戦モード");
+      botDifficultyTabs.setAttribute("aria-label", isEnglish() ? "Bot difficulty" : "Bot難易度");
+      document.querySelector(".size-tabs").setAttribute("aria-label", isEnglish() ? "Board size" : "盤面サイズ");
+      document.querySelector(".theme-tabs").setAttribute("aria-label", isEnglish() ? "Theme" : "テーマ");
+      document.querySelector(".language-tabs").setAttribute("aria-label", text("languageLabel"));
+      cubeViewer.setAttribute("aria-label", isEnglish() ? "3D board" : "立体盤面");
+      cubeResetButton.setAttribute("aria-label", text("resetCube"));
+      cubeResetButton.title = text("resetCube");
+      document.querySelector(".mobile-tabbar").setAttribute("aria-label", isEnglish() ? "View switcher" : "表示切替");
+
+      gomokuAppButton.textContent = text("appGomoku");
+      minesweeperAppButton.textContent = text("appMinesweeper");
+      hideoutAppButton.textContent = text("appHideout");
+      battleshipAppButton.textContent = text("appBattleship");
+      newGameButton.textContent = text("newGame");
+      botMoveButton.textContent = text("botMove");
+      botModeButton.textContent = text("botMode");
+      twoPlayerModeButton.textContent = text("twoPlayerMode");
+      elevatorUpButton.textContent = text("upFloor");
+      elevatorDownButton.textContent = text("downFloor");
+      mobileElevatorUpButton.textContent = text("upFloor");
+      mobileElevatorDownButton.textContent = text("downFloor");
+      document.querySelector(".toggle span").textContent = text("autoPlay");
+      document.querySelectorAll(".info h3")[0].textContent = text("pieces");
+      document.querySelectorAll(".info h3")[1].textContent = text("rules");
+      document.querySelectorAll(".info h3")[2].textContent = text("details");
+      document.getElementById("mobileBoardTab").textContent = text("board");
+      document.getElementById("mobileCubeTab").textContent = text("cube");
+      document.getElementById("mobileGameTab").textContent = text("game");
+      document.getElementById("mobileSettingsTab").textContent = text("settings");
+
+      botDifficultyButtons.forEach(button => {
+        button.textContent = text(button.dataset.botDifficulty);
+        const titleMap = {
+          easy: isEnglish() ? "A very weak bot that may miss winning moves." : "勝てる手もあえて外す、とても弱いBot",
+          normal: isEnglish() ? "A bot that checks only immediate wins and threats." : "目の前の勝ちと負けだけを判断するBot",
+          hard: isEnglish() ? "A strong bot that looks several moves ahead." : "数手先まで読む強いBot"
+        };
+        button.title = titleMap[button.dataset.botDifficulty];
+      });
+
+      document.querySelector("[data-theme-choice='neon']").textContent = text("neon");
+      document.querySelector("[data-theme-choice='minimal']").textContent = text("minimal");
+      document.querySelector("[data-theme-choice='paper']").textContent = text("paper");
+      languageButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.languageChoice === currentLanguage);
+      });
+      syncNativeTabBar();
+    }
 
     function buildWinningLines() {
       const directions = [];
@@ -2032,7 +2635,7 @@
       currentTurn = "player";
       hintsLeft = { player: 5, bot: 5 };
       probabilityHistory = [{ move: 0, probability: 50 }];
-      historyText.textContent = "まだ一手も置かれていません。";
+      historyText.textContent = isEnglish() ? "No moves have been made yet." : "まだ一手も置かれていません。";
     }
 
     function setupMinesweeperGame() {
@@ -2044,7 +2647,7 @@
       flagMode = false;
       currentTurn = "player";
       probabilityHistory = [];
-      historyText.textContent = "爆弾を避けて、安全なマスを開いてください。";
+      historyText.textContent = isEnglish() ? "Avoid mines and open safe cells." : "爆弾を避けて、安全なマスを開いてください。";
     }
 
     function setupHideoutGame() {
@@ -2068,7 +2671,7 @@
         passMessage: ""
       };
       localStorage.setItem(sizeStorageKey, "5");
-      historyText.textContent = "隠れる側は10秒以内に隠れる場所を決めてください。";
+      historyText.textContent = isEnglish() ? "The hider has 10 seconds to choose a hiding place." : "隠れる側は10秒以内に隠れる場所を決めてください。";
       startHideoutCountdown();
     }
 
@@ -2095,10 +2698,11 @@
         round: 0,
         passMessage: ""
       };
-      historyText.textContent = "先手から艦を4隻配置します。相手に見られないように交代してください。";
+      historyText.textContent = isEnglish() ? "The first player places 4 ships first. Pass the screen without showing your layout." : "先手から艦を4隻配置します。相手に見られないように交代してください。";
     }
 
     function render() {
+      applyLanguageChrome();
       document.body.dataset.appMode = appMode;
       document.documentElement.style.setProperty("--board-size", boardSize);
       layersElement.innerHTML = "";
@@ -2110,20 +2714,36 @@
       resultMessage.textContent = outcome ? outcome.message : "";
 
       if (appMode === "battleship") {
-        tagline.textContent = "4×4×4の立体バトルシップです。2人で艦を隠して、座標を読み合います。";
-        ruleText.textContent = "先手と後手がそれぞれ4隻を手動またはおまかせで配置し、その後は交互に相手の座標を攻撃します。命中した場所と外れた場所は自分の攻撃記録として残ります。先に相手の4隻すべてに命中した方の勝利です。交代時は3秒間画面を隠します。";
+        tagline.textContent = isEnglish()
+          ? "A 4×4×4 3D Battleship duel. Hide ships, read coordinates, and outguess the other player."
+          : "4×4×4の立体バトルシップです。2人で艦を隠して、座標を読み合います。";
+        ruleText.textContent = isEnglish()
+          ? "First and second players each place 4 ships manually or with auto-place. Then take turns attacking the opponent's coordinates. Hits and misses are saved in your attack log. Hit all 4 enemy ships first to win. The screen is hidden for 3 seconds when turns switch."
+          : "先手と後手がそれぞれ4隻を手動またはおまかせで配置し、その後は交互に相手の座標を攻撃します。命中した場所と外れた場所は自分の攻撃記録として残ります。先に相手の4隻すべてに命中した方の勝利です。交代時は3秒間画面を隠します。";
       } else if (appMode === "hideout") {
-        tagline.textContent = "5階建ての立体かくれんぼです。隠れる側と探す側を交代で操作します。";
-        ruleText.textContent = "探す側は1階の角から開始します。隠れる側は開始10秒で場所を決め、以後は探す側が2回動くごとに1回だけ動けます。見える範囲は同じ階の周囲3×3です。各階の角にあるエレベーターで階を移動できます。";
+        tagline.textContent = isEnglish()
+          ? "A 5-floor 3D hide-and-seek game. Take turns as the hider and the seeker."
+          : "5階建ての立体かくれんぼです。隠れる側と探す側を交代で操作します。";
+        ruleText.textContent = isEnglish()
+          ? "The seeker starts from a corner on the 1st floor. The hider chooses a hiding place in the first 10 seconds, then can move once after every 2 seeker moves. You can see a 3×3 area on the same floor. Use elevators in the corner to move between floors."
+          : "探す側は1階の角から開始します。隠れる側は開始10秒で場所を決め、以後は探す側が2回動くごとに1回だけ動けます。見える範囲は同じ階の周囲3×3です。各階の角にあるエレベーターで階を移動できます。";
       } else if (appMode === "minesweeper") {
-        tagline.textContent = boardSize + "×" + boardSize + "×" + boardSize + "の立体マインスイーパです。" + boardSize + "つの断面から安全なマスを開きます。";
-        ruleText.textContent = "数字は周囲26方向にある爆弾の数です。旗モードで爆弾候補に印を付け、爆弾以外をすべて開くとクリアです。";
+        tagline.textContent = isEnglish()
+          ? "A " + boardSize + "×" + boardSize + "×" + boardSize + " 3D Minesweeper. Open safe cells across " + boardSize + " layers."
+          : boardSize + "×" + boardSize + "×" + boardSize + "の立体マインスイーパです。" + boardSize + "つの断面から安全なマスを開きます。";
+        ruleText.textContent = isEnglish()
+          ? "Numbers show how many mines are in the 26 surrounding directions. Mark suspected mines in flag mode, and open every non-mine cell to clear the game."
+          : "数字は周囲26方向にある爆弾の数です。旗モードで爆弾候補に印を付け、爆弾以外をすべて開くとクリアです。";
       } else {
-        tagline.textContent = boardSize + "×" + boardSize + "×" + boardSize + "の立方体を" + boardSize + "つの断面で操作します。直線に" + boardSize + "つそろえると勝利です。";
+        tagline.textContent = isEnglish()
+          ? "Play a " + boardSize + "×" + boardSize + "×" + boardSize + " cube across " + boardSize + " layers. Connect " + boardSize + " in a straight line to win."
+          : boardSize + "×" + boardSize + "×" + boardSize + "の立方体を" + boardSize + "つの断面で操作します。直線に" + boardSize + "つそろえると勝利です。";
         const difficultyRule = gameMode === "bot"
-          ? " Bot難易度は、イージー・ノーマル・ハードから選べます。"
+          ? (isEnglish() ? " Bot difficulty can be Easy, Normal, or Hard." : " Bot難易度は、イージー・ノーマル・ハードから選べます。")
           : "";
-        ruleText.textContent = "1段目から" + boardSize + "段目までの" + boardSize + "×" + boardSize + "断面にコマを置きます。横、縦、奥行き、斜め、空間斜めなど、立方体内の一直線に" + boardSize + "つそろえば勝ちです。おまかせ一手はBot対戦ではあなたが5回まで、2人対戦では先手と後手がそれぞれ5回まで使えます。" + difficultyRule;
+        ruleText.textContent = isEnglish()
+          ? "Place pieces on each " + boardSize + "×" + boardSize + " layer. Win by connecting " + boardSize + " pieces in any straight line: row, column, depth, diagonal, or space diagonal. Smart Move can be used up to 5 times by you in Bot Match, or 5 times each by First and Second in 2 Players." + difficultyRule
+          : "1段目から" + boardSize + "段目までの" + boardSize + "×" + boardSize + "断面にコマを置きます。横、縦、奥行き、斜め、空間斜めなど、立方体内の一直線に" + boardSize + "つそろえば勝ちです。おまかせ一手はBot対戦ではあなたが5回まで、2人対戦では先手と後手がそれぞれ5回まで使えます。" + difficultyRule;
       }
 
       if (appMode === "hideout" && hideout?.phase === "pass") {
@@ -2159,7 +2779,7 @@
             cell.dataset.x = String(x);
             cell.dataset.y = String(y);
             cell.dataset.z = String(z);
-            cell.setAttribute("aria-label", getLayerLabel(z) + " " + (y + 1) + "行 " + (x + 1) + "列");
+            cell.setAttribute("aria-label", getCellAriaLabel(z, y, x));
 
             if (appMode === "battleship") {
               configureBattleshipCell(cell, position);
@@ -2302,7 +2922,7 @@
                 if (mineCell.count === 0) {
                   point.classList.add("zero");
                 }
-                point.title += " 周囲の爆弾: " + mineCell.count;
+                point.title += isEnglish() ? " Nearby mines: " + mineCell.count : " 周囲の爆弾: " + mineCell.count;
                 const number = document.createElement("span");
                 number.className = "cube-number";
                 number.textContent = String(mineCell.count);
@@ -2347,13 +2967,13 @@
 
       if (self) {
         point.classList.add(hideout.activeRole === "seeker" ? "player" : "bot", "last");
-        appendCubeText(point, hideout.activeRole === "seeker" ? "探" : "隠");
+        appendCubeText(point, hideout.activeRole === "seeker" ? (isEnglish() ? "S" : "探") : (isEnglish() ? "H" : "隠"));
       } else if (elevator) {
         point.classList.add("hideout-elevator");
-        appendCubeText(point, "昇");
+        appendCubeText(point, isEnglish() ? "E" : "昇");
       } else if (visible && obstacle) {
         point.classList.add("hideout-obstacle");
-        appendCubeText(point, "障");
+        appendCubeText(point, isEnglish() ? "B" : "障");
       }
     }
 
@@ -2405,17 +3025,21 @@
         const playerRemaining = battleship ? getBattleshipRemaining("player") : 0;
         const botRemaining = battleship ? getBattleshipRemaining("bot") : 0;
         const isPlacing = battleship?.phase === "place";
-        playerWinsLabel.textContent = isPlacing ? "先手配置" : "先手残艦";
-        botWinsLabel.textContent = isPlacing ? "後手配置" : "後手残艦";
+        playerWinsLabel.textContent = isPlacing
+          ? (isEnglish() ? "First Placed" : "先手配置")
+          : (isEnglish() ? "First Ships" : "先手残艦");
+        botWinsLabel.textContent = isPlacing
+          ? (isEnglish() ? "Second Placed" : "後手配置")
+          : (isEnglish() ? "Second Ships" : "後手残艦");
         playerWinsText.textContent = isPlacing ? battleship.fleets.player.length + "/" + battleship.shipsToPlace : String(playerRemaining);
         botWinsText.textContent = isPlacing ? battleship.fleets.bot.length + "/" + battleship.shipsToPlace : String(botRemaining);
         moveCountText.textContent = battleship ? String(battleship.round) : "0";
-        playerLegendLabel.textContent = "先手";
-        botLegendLabel.textContent = "後手";
+        playerLegendLabel.textContent = text("first");
+        botLegendLabel.textContent = text("second");
         turnMark.classList.toggle("bot", battleship?.activeRole === "bot");
         updateDetailStats(isPlacing
-          ? "配置: 先手 " + playerWinsText.textContent + " / 後手 " + botWinsText.textContent
-          : "残艦: 先手 " + playerRemaining + " / 後手 " + botRemaining);
+          ? (isEnglish() ? "Placed: First " : "配置: 先手 ") + playerWinsText.textContent + (isEnglish() ? " / Second " : " / 後手 ") + botWinsText.textContent
+          : (isEnglish() ? "Ships left: First " : "残艦: 先手 ") + playerRemaining + (isEnglish() ? " / Second " : " / 後手 ") + botRemaining);
 
         if (gameOver) {
           turnMark.classList.toggle("bot", false);
@@ -2423,26 +3047,30 @@
         }
 
         if (battleship?.phase === "pass") {
-          statusText.textContent = "交代中です。次の人が操作するまで画面を隠しています。";
+          statusText.textContent = isEnglish() ? "Switching turns. The screen is hidden until the next player takes over." : "交代中です。次の人が操作するまで画面を隠しています。";
         } else if (battleship?.phase === "place") {
           const left = battleship.shipsToPlace - battleship.fleets[battleship.activeRole].length;
-          statusText.textContent = getBattleshipRoleLabel(battleship.activeRole) + "の配置です。艦をあと" + left + "隻置いてください。";
+          statusText.textContent = isEnglish()
+            ? getBattleshipRoleLabel(battleship.activeRole) + " is placing ships. Place " + left + " more."
+            : getBattleshipRoleLabel(battleship.activeRole) + "の配置です。艦をあと" + left + "隻置いてください。";
         } else {
-          statusText.textContent = getBattleshipRoleLabel(battleship.activeRole) + "の攻撃です。相手の艦がありそうな座標をタップしてください。";
+          statusText.textContent = isEnglish()
+            ? getBattleshipRoleLabel(battleship.activeRole) + " attacks. Tap a coordinate where an enemy ship may be hiding."
+            : getBattleshipRoleLabel(battleship.activeRole) + "の攻撃です。相手の艦がありそうな座標をタップしてください。";
         }
         return;
       }
 
       if (appMode === "hideout") {
-        playerWinsLabel.textContent = "探す側";
-        botWinsLabel.textContent = "隠れる側";
+        playerWinsLabel.textContent = text("seeker");
+        botWinsLabel.textContent = text("hider");
         playerWinsText.textContent = hideout ? String(hideout.seekerMoves) : "0";
         botWinsText.textContent = hideout ? String(hideout.hiderMoves) : "0";
         moveCountText.textContent = hideout ? String(hideout.round) : "0";
-        playerLegendLabel.textContent = "探す側";
-        botLegendLabel.textContent = "隠れる側";
+        playerLegendLabel.textContent = text("seeker");
+        botLegendLabel.textContent = text("hider");
         turnMark.classList.toggle("bot", hideout?.activeRole === "hider");
-        updateDetailStats("移動数: 探す側 " + playerWinsText.textContent + " / 隠れる側 " + botWinsText.textContent);
+        updateDetailStats((isEnglish() ? "Moves: Seeker " : "移動数: 探す側 ") + playerWinsText.textContent + (isEnglish() ? " / Hider " : " / 隠れる側 ") + botWinsText.textContent);
 
         if (gameOver) {
           turnMark.classList.toggle("bot", false);
@@ -2450,12 +3078,16 @@
         }
 
         if (hideout?.phase === "pass") {
-          statusText.textContent = "交代中です。次の人が操作するまで画面を隠しています。";
+          statusText.textContent = isEnglish() ? "Switching turns. The screen is hidden until the next player takes over." : "交代中です。次の人が操作するまで画面を隠しています。";
         } else if (hideout?.phase === "hide") {
-          statusText.textContent = "隠れる側の準備時間です。残り" + hideout.hideSecondsLeft + "秒。好きな隠れ場所を選んでください。";
+          statusText.textContent = isEnglish()
+            ? "Hider setup time. " + hideout.hideSecondsLeft + " seconds left. Choose a hiding place."
+            : "隠れる側の準備時間です。残り" + hideout.hideSecondsLeft + "秒。好きな隠れ場所を選んでください。";
         } else {
           const active = getHideoutActivePosition();
-          statusText.textContent = getHideoutRoleLabel(hideout.activeRole) + "の番です。現在地: " + describeFloorPosition(active) + "。1マス移動できます。";
+          statusText.textContent = isEnglish()
+            ? getHideoutRoleLabel(hideout.activeRole) + "'s turn. Current position: " + describeFloorPosition(active) + ". Move 1 cell."
+            : getHideoutRoleLabel(hideout.activeRole) + "の番です。現在地: " + describeFloorPosition(active) + "。1マス移動できます。";
         }
         return;
       }
@@ -2467,12 +3099,12 @@
         moveCountText.textContent = String(revealedSafeCells);
         playerWinsText.textContent = String(mineCount);
         botWinsText.textContent = String(getFlagCount());
-        playerWinsLabel.textContent = "爆弾";
-        botWinsLabel.textContent = "旗";
-        playerLegendLabel.textContent = "安全";
-        botLegendLabel.textContent = "爆弾";
+        playerWinsLabel.textContent = text("mines");
+        botWinsLabel.textContent = text("flags");
+        playerLegendLabel.textContent = text("safe");
+        botLegendLabel.textContent = text("mines");
         turnMark.classList.toggle("bot", flagMode);
-        updateDetailStats("進行: 安全マス " + revealedSafeCells + " / " + safeCells);
+        updateDetailStats((isEnglish() ? "Progress: safe cells " : "進行: 安全マス ") + revealedSafeCells + " / " + safeCells);
 
         if (gameOver) {
           turnMark.classList.toggle("bot", false);
@@ -2480,8 +3112,8 @@
         }
 
         statusText.textContent = flagMode
-          ? "旗モードです。爆弾だと思うマスに印を付けます。"
-          : "安全だと思うマスを開いてください。残り安全マスは" + (safeCells - revealedSafeCells) + "です。";
+          ? (isEnglish() ? "Flag mode. Mark cells you think contain mines." : "旗モードです。爆弾だと思うマスに印を付けます。")
+          : (isEnglish() ? "Open a cell you think is safe. Safe cells left: " + (safeCells - revealedSafeCells) + "." : "安全だと思うマスを開いてください。残り安全マスは" + (safeCells - revealedSafeCells) + "です。");
         return;
       }
 
@@ -2502,9 +3134,11 @@
       }
 
       if (gameMode === "bot" && currentTurn === "bot") {
-        statusText.textContent = "Bot（" + getBotDifficultyLabel() + "）が考えています。";
+        statusText.textContent = isEnglish() ? "Bot (" + getBotDifficultyLabel() + ") is thinking." : "Bot（" + getBotDifficultyLabel() + "）が考えています。";
       } else {
-        statusText.textContent = getPlayerLabel(currentTurn) + "の番です。空いているマスをタップしてください。";
+        statusText.textContent = isEnglish()
+          ? getPlayerLabel(currentTurn) + "'s turn. Tap an empty cell."
+          : getPlayerLabel(currentTurn) + "の番です。空いているマスをタップしてください。";
       }
     }
 
@@ -2517,7 +3151,9 @@
       const totalGames = playerWins + botWins;
       const winRate = totalGames === 0 ? 0 : Math.round(playerWins / totalGames * 100);
 
-      winRateText.textContent = getPlayerLabel("player") + "の勝率: " + winRate + "%";
+      winRateText.textContent = isEnglish()
+        ? getPlayerLabel("player") + " win rate: " + winRate + "%"
+        : getPlayerLabel("player") + "の勝率: " + winRate + "%";
     }
 
     function updateControls() {
@@ -2534,8 +3170,8 @@
       if (appMode === "battleship") {
         randomFleetButton.disabled = gameOver || !battleship || battleship.phase !== "place";
         randomFleetButton.textContent = battleship?.phase === "place"
-          ? getBattleshipRoleLabel(battleship.activeRole) + "の艦をおまかせ配置"
-          : "艦をおまかせ配置";
+          ? (isEnglish() ? "Auto-place " + getBattleshipRoleLabel(battleship.activeRole) + " ships" : getBattleshipRoleLabel(battleship.activeRole) + "の艦をおまかせ配置")
+          : text("randomFleet");
         hintButton.hidden = true;
         botMoveButton.hidden = true;
         flagButton.hidden = true;
@@ -2602,7 +3238,7 @@
         mobileElevatorUpButton.hidden = true;
         mobileElevatorDownButton.hidden = true;
         mobilePrimaryActions.hidden = false;
-        flagButton.textContent = flagMode ? "旗モード ON" : "旗モード OFF";
+        flagButton.textContent = flagMode ? text("flagOn") : text("flagOff");
         mobileFlagButton.textContent = flagButton.textContent;
         flagButton.disabled = gameOver;
         mobileFlagButton.disabled = flagButton.disabled;
@@ -2632,7 +3268,7 @@
       mobileElevatorUpButton.hidden = true;
       mobileElevatorDownButton.hidden = true;
       mobilePrimaryActions.hidden = true;
-      hintButton.textContent = "おまかせ一手 残り" + currentHintsLeft + "回";
+      hintButton.textContent = isEnglish() ? "Smart Move " + currentHintsLeft + " left" : "おまかせ一手 残り" + currentHintsLeft + "回";
       hintButton.disabled = !isPlayable || currentHintsLeft <= 0;
       botMoveButton.disabled = gameOver || gameMode !== "bot" || currentTurn !== "bot";
       autoPlayToggle.disabled = gameMode !== "bot";
@@ -2675,7 +3311,9 @@
     function renderPassScreen(message) {
       const pass = document.createElement("div");
       pass.className = "hideout-pass";
-      pass.innerHTML = "<strong>交代中</strong><span>" + message + "</span><span>あと " + hideoutPassSeconds + " 秒</span>";
+      pass.innerHTML = isEnglish()
+        ? "<strong>Switching</strong><span>" + message + "</span><span>" + hideoutPassSeconds + " seconds left</span>"
+        : "<strong>交代中</strong><span>" + message + "</span><span>あと " + hideoutPassSeconds + " 秒</span>";
       layersElement.appendChild(pass);
       cubeViewer.hidden = true;
     }
@@ -2702,7 +3340,7 @@
 
       if (ownShot) {
         cell.classList.add(ownShot.hit ? "battleship-hit" : "battleship-miss");
-        cell.textContent = ownShot.hit ? "命" : "外";
+        cell.textContent = ownShot.hit ? (isEnglish() ? "Hit" : "命") : (isEnglish() ? "Miss" : "外");
         cell.disabled = true;
       } else if (ownShip) {
         cell.classList.add("battleship-ship");
@@ -2737,13 +3375,13 @@
 
       if (ownShot) {
         point.classList.add(ownShot.hit ? "battleship-hit" : "battleship-miss");
-        appendCubeText(point, ownShot.hit ? "命" : "外");
+        appendCubeText(point, ownShot.hit ? (isEnglish() ? "H" : "命") : (isEnglish() ? "M" : "外"));
       } else if (ownShip) {
         point.classList.add("battleship-ship");
         appendCubeText(point, "🚢");
       } else if (incomingShot) {
         point.classList.add(incomingShot.hit ? "battleship-hit" : "battleship-miss");
-        appendCubeText(point, incomingShot.hit ? "被" : "外");
+        appendCubeText(point, incomingShot.hit ? (isEnglish() ? "D" : "被") : (isEnglish() ? "M" : "外"));
       } else {
         point.classList.add("hideout-hidden");
       }
@@ -2761,20 +3399,23 @@
           return;
         }
 
+        haptics.impact("LIGHT");
         battleship.fleets[active].push({ ...position });
         lastMove = position;
         const left = battleship.shipsToPlace - battleship.fleets[active].length;
 
         if (left > 0) {
-          historyText.textContent = getBattleshipRoleLabel(active) + "が艦を配置しました。残り" + left + "隻です。";
+          historyText.textContent = isEnglish()
+            ? getBattleshipRoleLabel(active) + " placed a ship. " + left + " ships left."
+            : getBattleshipRoleLabel(active) + "が艦を配置しました。残り" + left + "隻です。";
           render();
           return;
         }
 
         if (active === "player") {
-          beginBattleshipPass("後手の配置に交代します。先手の配置を見られないようにしてください。", "bot", "place");
+          beginBattleshipPass(isEnglish() ? "Switch to Second placement. Keep First's layout hidden." : "後手の配置に交代します。先手の配置を見られないようにしてください。", "bot", "place");
         } else {
-          beginBattleshipPass("配置完了です。先手の攻撃から始めます。", "player", "battle");
+          beginBattleshipPass(isEnglish() ? "Placement complete. First attacks first." : "配置完了です。先手の攻撃から始めます。", "player", "battle");
         }
         return;
       }
@@ -2794,9 +3435,15 @@
         return;
       }
 
-      const resultText = hit ? "命中しました。" : "外れました。";
-      historyText.textContent = getBattleshipRoleLabel(active) + "の攻撃: " + describeFloorPosition(position) + " は" + (hit ? "命中" : "外れ") + "です。";
-      beginBattleshipPass(resultText + " " + getBattleshipRoleLabel(opponent) + "に交代します。", opponent, "battle");
+      haptics.impact(hit ? "HEAVY" : "LIGHT");
+
+      const resultText = hit
+        ? (isEnglish() ? "Hit." : "命中しました。")
+        : (isEnglish() ? "Miss." : "外れました。");
+      historyText.textContent = isEnglish()
+        ? getBattleshipRoleLabel(active) + " attacked " + describeFloorPosition(position) + ": " + (hit ? "hit" : "miss") + "."
+        : getBattleshipRoleLabel(active) + "の攻撃: " + describeFloorPosition(position) + " は" + (hit ? "命中" : "外れ") + "です。";
+      beginBattleshipPass(resultText + " " + (isEnglish() ? "Switch to " + getBattleshipRoleLabel(opponent) + "." : getBattleshipRoleLabel(opponent) + "に交代します。"), opponent, "battle");
     }
 
     function autoPlaceBattleshipFleet() {
@@ -2815,13 +3462,16 @@
       }
 
       battleship.fleets[active] = shuffle(positions).slice(0, battleship.shipsToPlace);
+      haptics.impact("MEDIUM");
       lastMove = battleship.fleets[active][battleship.fleets[active].length - 1];
-      historyText.textContent = getBattleshipRoleLabel(active) + "の艦4隻をおまかせで配置しました。";
+      historyText.textContent = isEnglish()
+        ? "Auto-placed 4 ships for " + getBattleshipRoleLabel(active) + "."
+        : getBattleshipRoleLabel(active) + "の艦4隻をおまかせで配置しました。";
 
       if (active === "player") {
-        beginBattleshipPass("後手の配置に交代します。先手の配置を見られないようにしてください。", "bot", "place");
+        beginBattleshipPass(isEnglish() ? "Switch to Second placement. Keep First's layout hidden." : "後手の配置に交代します。先手の配置を見られないようにしてください。", "bot", "place");
       } else {
-        beginBattleshipPass("配置完了です。先手の攻撃から始めます。", "player", "battle");
+        beginBattleshipPass(isEnglish() ? "Placement complete. First attacks first." : "配置完了です。先手の攻撃から始めます。", "player", "battle");
       }
     }
 
@@ -2832,7 +3482,7 @@
       battleship.nextRole = nextRole;
       battleship.nextPhase = nextPhase;
       hideoutPassSeconds = 3;
-      setMobileTab("board");
+      setMobileTab("board", false);
       render();
       hideoutPassTimer = setInterval(() => {
         hideoutPassSeconds--;
@@ -2851,16 +3501,21 @@
     function finishBattleshipGame(winner, position) {
       gameOver = true;
       clearInterval(hideoutPassTimer);
+      haptics.notification(winner === "player" ? "SUCCESS" : "ERROR");
       const winnerLabel = getBattleshipRoleLabel(winner);
       outcome = {
         type: winner === "player" ? "win" : "loss",
-        title: winnerLabel + "の勝利",
-        message: describeFloorPosition(position) + " への攻撃で最後の艦に命中しました。"
+        title: isEnglish() ? winnerLabel + " wins" : winnerLabel + "の勝利",
+        message: isEnglish()
+          ? "The attack on " + describeFloorPosition(position) + " hit the final ship."
+          : describeFloorPosition(position) + " への攻撃で最後の艦に命中しました。"
       };
       document.body.classList.remove("result-win", "result-loss");
       document.body.classList.add(winner === "player" ? "result-win" : "result-loss");
-      statusText.textContent = outcome.title + "。" + outcome.message;
-      historyText.textContent = winnerLabel + "が相手の艦隊をすべて見つけました。";
+      statusText.textContent = outcome.title + (isEnglish() ? ". " : "。") + outcome.message;
+      historyText.textContent = isEnglish()
+        ? winnerLabel + " found the entire enemy fleet."
+        : winnerLabel + "が相手の艦隊をすべて見つけました。";
       render();
     }
 
@@ -2869,7 +3524,7 @@
     }
 
     function getBattleshipRoleLabel(role) {
-      return role === "player" ? "先手" : "後手";
+      return role === "player" ? text("first") : text("second");
     }
 
     function hasBattleshipShip(role, position) {
@@ -2932,17 +3587,17 @@
 
       if (visible && isObstacle) {
         cell.classList.add("obstacle");
-        cell.textContent = "障";
+        cell.textContent = isEnglish() ? "B" : "障";
       }
 
       if (visible && isElevator) {
         cell.classList.add("elevator");
-        cell.textContent = "昇";
+        cell.textContent = isEnglish() ? "E" : "昇";
       }
 
       if (isSelf) {
         cell.classList.add("hideout-current", hideout.activeRole === "seeker" ? "seeker" : "hider");
-        cell.textContent = hideout.activeRole === "seeker" ? "探" : "隠";
+        cell.textContent = hideout.activeRole === "seeker" ? (isEnglish() ? "S" : "探") : (isEnglish() ? "H" : "隠");
       } else if (isTarget) {
         cell.classList.add("hideout-target");
       }
@@ -2969,13 +3624,19 @@
         return;
       }
 
+      haptics.impact("LIGHT");
+
       if (hideout.phase === "hide") {
-        historyText.textContent = "隠れる場所を " + describeFloorPosition(position) + " にしました。10秒経つと探す側に交代します。";
+        historyText.textContent = isEnglish()
+          ? "Hiding place set to " + describeFloorPosition(position) + ". The seeker takes over after 10 seconds."
+          : "隠れる場所を " + describeFloorPosition(position) + " にしました。10秒経つと探す側に交代します。";
         render();
         return;
       }
 
-      historyText.textContent = getHideoutRoleLabel(hideout.activeRole) + "が " + describeFloorPosition(position) + " へ移動しました。";
+      historyText.textContent = isEnglish()
+        ? getHideoutRoleLabel(hideout.activeRole) + " moved to " + describeFloorPosition(position) + "."
+        : getHideoutRoleLabel(hideout.activeRole) + "が " + describeFloorPosition(position) + " へ移動しました。";
       advanceHideoutTurn();
     }
 
@@ -3011,13 +3672,13 @@
 
     function advanceHideoutTurn() {
       if (hideout.activeRole === "hider") {
-        beginHideoutPass("探す側に交代します。画面から目を離してください。", "seeker");
+        beginHideoutPass(isEnglish() ? "Switch to the seeker. Please look away from the screen." : "探す側に交代します。画面から目を離してください。", "seeker");
         return;
       }
 
       if (hideout.seekerMovesSinceHider >= 2) {
         hideout.seekerMovesSinceHider = 0;
-        beginHideoutPass("隠れる側に交代します。画面から目を離してください。", "hider");
+        beginHideoutPass(isEnglish() ? "Switch to the hider. Please look away from the screen." : "隠れる側に交代します。画面から目を離してください。", "hider");
       } else {
         hideout.round++;
         render();
@@ -3030,7 +3691,7 @@
       hideout.passMessage = message;
       hideout.nextRole = nextRole;
       hideoutPassSeconds = 3;
-      setMobileTab("board");
+      setMobileTab("board", false);
       render();
       hideoutPassTimer = setInterval(() => {
         hideoutPassSeconds--;
@@ -3056,7 +3717,7 @@
         hideout.hideSecondsLeft--;
         if (hideout.hideSecondsLeft <= 0) {
           clearInterval(hideoutTimer);
-          beginHideoutPass("探す側に交代します。画面から目を離してください。", "seeker");
+          beginHideoutPass(isEnglish() ? "Switch to the seeker. Please look away from the screen." : "探す側に交代します。画面から目を離してください。", "seeker");
         } else {
           render();
         }
@@ -3104,28 +3765,39 @@
       clearInterval(hideoutTimer);
       clearInterval(hideoutPassTimer);
       const seekerWon = winner === "seeker";
+      haptics.notification(seekerWon ? "SUCCESS" : "WARNING");
       outcome = {
         type: seekerWon ? "win" : "loss",
-        title: seekerWon ? "探す側の勝利" : "隠れる側の勝利",
-        message: seekerWon ? "探す側が隠れる側を見つけました。" : "隠れる側が逃げ切りました。"
+        title: seekerWon
+          ? (isEnglish() ? "Seeker wins" : "探す側の勝利")
+          : (isEnglish() ? "Hider wins" : "隠れる側の勝利"),
+        message: seekerWon
+          ? (isEnglish() ? "The seeker found the hider." : "探す側が隠れる側を見つけました。")
+          : (isEnglish() ? "The hider got away." : "隠れる側が逃げ切りました。")
       };
       document.body.classList.remove("result-win", "result-loss");
       document.body.classList.add(seekerWon ? "result-win" : "result-loss");
-      statusText.textContent = outcome.title + "。" + outcome.message;
-      historyText.textContent = "隠れていた場所は " + describeFloorPosition(hideout.hider) + " でした。";
+      statusText.textContent = outcome.title + (isEnglish() ? ". " : "。") + outcome.message;
+      historyText.textContent = isEnglish()
+        ? "The hiding place was " + describeFloorPosition(hideout.hider) + "."
+        : "隠れていた場所は " + describeFloorPosition(hideout.hider) + " でした。";
       render();
     }
 
     function getHideoutRoleLabel(role) {
-      return role === "seeker" ? "探す側" : "隠れる側";
+      return role === "seeker" ? text("seeker") : text("hider");
     }
 
     function describeFloorPosition(position) {
       if (appMode === "battleship") {
-        return getBattleshipDepthLabel(position.z) + "・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
+        return isEnglish()
+          ? getBattleshipDepthLabel(position.z) + ", row " + (position.y + 1) + ", column " + (position.x + 1)
+          : getBattleshipDepthLabel(position.z) + "・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
       }
 
-      return getDisplayFloor(position.z) + "階・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
+      return isEnglish()
+        ? "floor " + getDisplayFloor(position.z) + ", row " + (position.y + 1) + ", column " + (position.x + 1)
+        : getDisplayFloor(position.z) + "階・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
     }
 
     function getLayerLabel(z) {
@@ -3133,11 +3805,21 @@
         return getBattleshipDepthLabel(z);
       }
 
-      return appMode === "hideout" ? getDisplayFloor(z) + "階" : (z + 1) + "段目";
+      if (appMode === "hideout") {
+        return isEnglish() ? "Floor " + getDisplayFloor(z) : getDisplayFloor(z) + "階";
+      }
+
+      return isEnglish() ? "Layer " + (z + 1) : (z + 1) + "段目";
     }
 
     function getBattleshipDepthLabel(z) {
-      return "水深" + ((z + 1) * 50) + "m";
+      return isEnglish() ? "Depth " + ((z + 1) * 50) + "m" : "水深" + ((z + 1) * 50) + "m";
+    }
+
+    function getCellAriaLabel(z, y, x) {
+      return isEnglish()
+        ? getLayerLabel(z) + " row " + (y + 1) + " column " + (x + 1)
+        : getLayerLabel(z) + " " + (y + 1) + "行 " + (x + 1) + "列";
     }
 
     function getDisplayFloor(z) {
@@ -3164,7 +3846,7 @@
         cell.classList.add("revealed");
         if (mineCell.mine) {
           cell.classList.add("mine");
-          cell.textContent = "爆";
+          cell.textContent = isEnglish() ? "M" : "爆";
         } else if (mineCell.count > 0) {
           const number = document.createElement("span");
           number.className = "cell-number";
@@ -3175,7 +3857,7 @@
 
       if (mineCell.flagged && !mineCell.revealed) {
         cell.classList.add("flagged");
-        cell.textContent = "旗";
+        cell.textContent = isEnglish() ? "F" : "旗";
       }
 
       if (lastMove && samePosition(lastMove, position)) {
@@ -3213,8 +3895,11 @@
       }
 
       mineCell.flagged = !mineCell.flagged;
+      haptics.selection();
       lastMove = position;
-      historyText.textContent = describePosition(position) + (mineCell.flagged ? " に旗を立てました。" : " の旗を外しました。");
+      historyText.textContent = isEnglish()
+        ? describePosition(position) + (mineCell.flagged ? " was flagged." : " was unflagged.")
+        : describePosition(position) + (mineCell.flagged ? " に旗を立てました。" : " の旗を外しました。");
       render();
     }
 
@@ -3247,7 +3932,11 @@
         return;
       }
 
-      historyText.textContent = describePosition(position) + " から" + openedCount + "マス開きました。";
+      haptics.impact(openedCount > 1 ? "MEDIUM" : "LIGHT");
+
+      historyText.textContent = isEnglish()
+        ? "Opened " + openedCount + " cells from " + describePosition(position) + "."
+        : describePosition(position) + " から" + openedCount + "マス開きました。";
       render();
     }
 
@@ -3404,30 +4093,36 @@
 
     function finishMineLoss(position) {
       gameOver = true;
+      haptics.notification("ERROR");
       revealAllMines();
       outcome = {
         type: "loss",
-        title: "爆発",
-        message: describePosition(position) + " に爆弾がありました。"
+        title: isEnglish() ? "Explosion" : "爆発",
+        message: isEnglish()
+          ? "There was a mine at " + describePosition(position) + "."
+          : describePosition(position) + " に爆弾がありました。"
       };
       document.body.classList.remove("result-win", "result-loss");
       document.body.classList.add("result-loss");
-      statusText.textContent = "爆発しました。新しいゲームで再挑戦できます。";
-      historyText.textContent = describePosition(position) + " の爆弾を開いてしまいました。";
+      statusText.textContent = isEnglish() ? "Boom. Start a new game to try again." : "爆発しました。新しいゲームで再挑戦できます。";
+      historyText.textContent = isEnglish()
+        ? "You opened the mine at " + describePosition(position) + "."
+        : describePosition(position) + " の爆弾を開いてしまいました。";
       render();
     }
 
     function finishMineWin() {
       gameOver = true;
+      haptics.notification("SUCCESS");
       outcome = {
         type: "win",
-        title: "クリア",
-        message: "爆弾以外のマスをすべて開きました。"
+        title: isEnglish() ? "Clear" : "クリア",
+        message: isEnglish() ? "You opened every non-mine cell." : "爆弾以外のマスをすべて開きました。"
       };
       document.body.classList.remove("result-win", "result-loss");
       document.body.classList.add("result-win");
-      statusText.textContent = "クリアです。爆弾以外のマスをすべて開きました。";
-      historyText.textContent = "立体マインスイーパをクリアしました。";
+      statusText.textContent = isEnglish() ? "Clear. You opened every non-mine cell." : "クリアです。爆弾以外のマスをすべて開きました。";
+      historyText.textContent = isEnglish() ? "3D Minesweeper cleared." : "立体マインスイーパをクリアしました。";
       render();
     }
 
@@ -3455,7 +4150,9 @@
 
       board[position.z][position.y][position.x] = owner;
       lastMove = position;
-      historyText.textContent = getPlayerLabel(owner) + "が " + describePosition(position) + " に置きました。";
+      historyText.textContent = isEnglish()
+        ? getPlayerLabel(owner) + " placed a piece at " + describePosition(position) + "."
+        : getPlayerLabel(owner) + "が " + describePosition(position) + " に置きました。";
 
       const result = getWinner();
       if (result) {
@@ -3468,6 +4165,10 @@
         recordProbability(null, true);
         finishDraw();
         return true;
+      }
+
+      if (gameMode === "twoPlayer" || owner === "player") {
+        haptics.impact("LIGHT");
       }
 
       recordProbability();
@@ -3500,7 +4201,9 @@
 
       if (gameOver || !isHumanTurn() || getHintsLeft(owner) <= 0) {
         if (!gameOver && isHumanTurn() && getHintsLeft(owner) <= 0) {
-          historyText.textContent = getPlayerLabel(owner) + "のおまかせ一手はこの対局では使い切りました。";
+          historyText.textContent = isEnglish()
+            ? getPlayerLabel(owner) + " has used all Smart Moves for this game."
+            : getPlayerLabel(owner) + "のおまかせ一手はこの対局では使い切りました。";
           updateControls();
         }
         return;
@@ -3511,7 +4214,9 @@
         hintsLeft[owner]--;
         placeMove(move, owner);
         if (!gameOver) {
-          historyText.textContent += " " + getPlayerLabel(owner) + "のおまかせ一手の残りは" + getHintsLeft(owner) + "回です。";
+          historyText.textContent += isEnglish()
+            ? " " + getPlayerLabel(owner) + " has " + getHintsLeft(owner) + " Smart Moves left."
+            : " " + getPlayerLabel(owner) + "のおまかせ一手の残りは" + getHintsLeft(owner) + "回です。";
         }
       }
     }
@@ -3778,29 +4483,37 @@
       const isPlayerVictory = owner === "player";
       const isBotLoss = gameMode === "bot" && owner === "bot";
       const outcomeType = isBotLoss ? "loss" : "win";
+      haptics.notification(outcomeType === "loss" ? "ERROR" : "SUCCESS");
       const title = gameMode === "twoPlayer"
-        ? getPlayerLabel(owner) + "の勝利"
-        : (isBotLoss ? "敗北" : (isPlayerVictory ? "勝利" : getPlayerLabel(owner) + "の勝利"));
-      const message = getPlayerLabel(owner) + "が" + boardSize + "つを一直線にそろえました。";
+        ? (isEnglish() ? getPlayerLabel(owner) + " wins" : getPlayerLabel(owner) + "の勝利")
+        : (isBotLoss
+          ? (isEnglish() ? "Defeat" : "敗北")
+          : (isPlayerVictory ? (isEnglish() ? "Victory" : "勝利") : (isEnglish() ? getPlayerLabel(owner) + " wins" : getPlayerLabel(owner) + "の勝利")));
+      const message = isEnglish()
+        ? getPlayerLabel(owner) + " connected " + boardSize + " in a straight line."
+        : getPlayerLabel(owner) + "が" + boardSize + "つを一直線にそろえました。";
 
       outcome = { type: outcomeType, title, message };
       document.body.classList.remove("result-win", "result-loss");
       document.body.classList.add(outcomeType === "loss" ? "result-loss" : "result-win");
-      statusText.textContent = title + "。" + message;
-      historyText.textContent = getPlayerLabel(owner) + "が " + describePosition(lastMove) + " で勝利しました。";
+      statusText.textContent = title + (isEnglish() ? ". " : "。") + message;
+      historyText.textContent = isEnglish()
+        ? getPlayerLabel(owner) + " won at " + describePosition(lastMove) + "."
+        : getPlayerLabel(owner) + "が " + describePosition(lastMove) + " で勝利しました。";
       render();
     }
 
     function finishDraw() {
       gameOver = true;
+      haptics.notification("WARNING");
       outcome = {
         type: "draw",
-        title: "引き分け",
-        message: "全てのマスが埋まりました。新しい対局で再戦できます。"
+        title: isEnglish() ? "Draw" : "引き分け",
+        message: isEnglish() ? "Every cell is filled. Start a new game to play again." : "全てのマスが埋まりました。新しい対局で再戦できます。"
       };
       document.body.classList.remove("result-win", "result-loss");
-      statusText.textContent = "引き分けです。全てのマスが埋まりました。";
-      historyText.textContent = "引き分けです。新しい対局で再戦できます。";
+      statusText.textContent = isEnglish() ? "Draw. Every cell is filled." : "引き分けです。全てのマスが埋まりました。";
+      historyText.textContent = isEnglish() ? "Draw. Start a new game to play again." : "引き分けです。新しい対局で再戦できます。";
       render();
     }
 
@@ -3870,23 +4583,28 @@
       });
 
       ctx.fillStyle = getCssColor("--muted");
-      ctx.fillText("手数", width - padding.right - 26, height - 8);
-      ctx.fillText(playerLabel + "側", padding.left + 4, padding.top - 6);
-      ctx.fillText(opponentLabel + "側", padding.left + 4, height - padding.bottom + 18);
+      ctx.fillText(isEnglish() ? "Moves" : "手数", width - padding.right - 42, height - 8);
+      ctx.fillText(isEnglish() ? playerLabel + " side" : playerLabel + "側", padding.left + 4, padding.top - 6);
+      ctx.fillText(isEnglish() ? opponentLabel + " side" : opponentLabel + "側", padding.left + 4, height - padding.bottom + 18);
 
       const finalProbability = probabilityHistory[probabilityHistory.length - 1]?.probability ?? 50;
       const peak = probabilityHistory.reduce((best, point) => point.probability > best.probability ? point : best, probabilityHistory[0]);
       const valley = probabilityHistory.reduce((best, point) => point.probability < best.probability ? point : best, probabilityHistory[0]);
       const finalLeader = finalProbability > 55
         ? playerLabel
-        : (finalProbability < 45 ? opponentLabel : "互角");
-      const finalJudgement = finalLeader === "互角" ? "ほぼ互角" : finalLeader + "優勢";
+        : (finalProbability < 45 ? opponentLabel : (isEnglish() ? "even" : "互角"));
+      const finalJudgement = finalLeader === (isEnglish() ? "even" : "互角")
+        ? (isEnglish() ? "nearly even" : "ほぼ互角")
+        : (isEnglish() ? finalLeader + " leading" : finalLeader + "優勢");
 
-      probabilityTitle.textContent = playerLabel + "側の勝利確率推移";
-      probabilitySummary.textContent =
-        "最終推定: " + finalProbability + "%。最も" + playerLabel + "が有利だったのは" + peak.move +
-        "手目の" + peak.probability + "%、" + opponentLabel + "が有利だったのは" + valley.move +
-        "手目の" + (100 - valley.probability) + "%です。判定: " + finalJudgement + "。";
+      probabilityTitle.textContent = isEnglish() ? playerLabel + " Win Probability" : playerLabel + "側の勝利確率推移";
+      probabilitySummary.textContent = isEnglish()
+        ? "Final estimate: " + finalProbability + "%. " + playerLabel + " peaked at " + peak.probability +
+          "% on move " + peak.move + "; " + opponentLabel + " peaked at " + (100 - valley.probability) +
+          "% on move " + valley.move + ". Result: " + finalJudgement + "."
+        : "最終推定: " + finalProbability + "%。最も" + playerLabel + "が有利だったのは" + peak.move +
+          "手目の" + peak.probability + "%、" + opponentLabel + "が有利だったのは" + valley.move +
+          "手目の" + (100 - valley.probability) + "%です。判定: " + finalJudgement + "。";
     }
 
     function getCssColor(name) {
@@ -3908,15 +4626,17 @@
     }
 
     function describePosition(position) {
-      return (position.z + 1) + "段目・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
+      return isEnglish()
+        ? "layer " + (position.z + 1) + ", row " + (position.y + 1) + ", column " + (position.x + 1)
+        : (position.z + 1) + "段目・" + (position.y + 1) + "行・" + (position.x + 1) + "列";
     }
 
     function getPlayerLabel(owner) {
       if (gameMode === "twoPlayer") {
-        return owner === "player" ? "先手" : "後手";
+        return owner === "player" ? text("first") : text("second");
       }
 
-      return players[owner].label;
+      return owner === "player" ? text("player") : text("bot");
     }
 
     function getHintsLeft(owner) {
@@ -3936,15 +4656,23 @@
         return;
       }
 
+      haptics.selection();
       clearInterval(hideoutTimer);
       clearInterval(hideoutPassTimer);
       appMode = mode;
       autoPlayToggle.checked = false;
-      setMobileTab("board");
+      setMobileTab("board", false);
       startNewGame();
     }
 
-    function setMobileTab(tab) {
+    function setMobileTab(tab, playHaptic = true) {
+      if (!["board", "cube", "game", "settings"].includes(tab)) {
+        return;
+      }
+
+      if (playHaptic && mobileTab !== tab) {
+        haptics.selection();
+      }
       mobileTab = tab;
       document.body.dataset.mobileTab = tab;
       mobileTabButtons.forEach(button => {
@@ -3952,6 +4680,7 @@
         button.classList.toggle("active", isActive);
         button.setAttribute("aria-current", isActive ? "page" : "false");
       });
+      syncNativeTabBar();
     }
 
     function setGameMode(mode) {
@@ -3959,6 +4688,7 @@
         return;
       }
 
+      haptics.selection();
       gameMode = mode;
       autoPlayToggle.checked = false;
       playerWins = 0;
@@ -3967,11 +4697,7 @@
     }
 
     function getBotDifficultyLabel() {
-      return {
-        easy: "イージー",
-        normal: "ノーマル",
-        hard: "ハード"
-      }[botDifficulty];
+      return text(botDifficulty);
     }
 
     function setBotDifficulty(difficulty) {
@@ -3979,12 +4705,16 @@
         return;
       }
 
+      haptics.selection();
       botDifficulty = difficulty;
       localStorage.setItem(botDifficultyStorageKey, difficulty);
       startNewGame();
     }
 
     function setTheme(theme) {
+      if (currentTheme !== theme) {
+        haptics.selection();
+      }
       currentTheme = theme;
       document.body.dataset.theme = theme;
       localStorage.setItem(themeStorageKey, theme);
@@ -3994,11 +4724,23 @@
       }
     }
 
+    function setLanguage(language) {
+      if (!["ja", "en"].includes(language) || currentLanguage === language) {
+        return;
+      }
+
+      haptics.selection();
+      currentLanguage = language;
+      localStorage.setItem(languageStorageKey, language);
+      render();
+    }
+
     function setBoardSize(size) {
       if (boardSize === size) {
         return;
       }
 
+      haptics.selection();
       boardSize = size;
       winningLines = buildWinningLines();
       localStorage.setItem(sizeStorageKey, String(boardSize));
@@ -4036,7 +4778,17 @@
       cubeRotationFrame = requestAnimationFrame(applyCubeRotation);
     }
 
+    function resetCubeRotation() {
+      haptics.selection();
+      cubeRotation = { ...defaultCubeRotation };
+      updateCubeRotation();
+    }
+
     function startCubeDrag(event) {
+      if (event.target.closest("button")) {
+        return;
+      }
+
       event.preventDefault();
       cubeDrag = {
         x: event.clientX,
@@ -4075,18 +4827,23 @@
       updateCubeRotation();
     }
 
-    document.getElementById("newGameButton").addEventListener("click", startNewGame);
+    document.getElementById("newGameButton").addEventListener("click", () => {
+      haptics.selection();
+      startNewGame();
+    });
     gomokuAppButton.addEventListener("click", () => setAppMode("gomoku"));
     minesweeperAppButton.addEventListener("click", () => setAppMode("minesweeper"));
     hideoutAppButton.addEventListener("click", () => setAppMode("hideout"));
     battleshipAppButton.addEventListener("click", () => setAppMode("battleship"));
     randomFleetButton.addEventListener("click", autoPlaceBattleshipFleet);
     flagButton.addEventListener("click", () => {
+      haptics.selection();
       flagMode = !flagMode;
       updateStatus();
       updateControls();
     });
     mobileFlagButton.addEventListener("click", () => {
+      haptics.selection();
       flagMode = !flagMode;
       updateStatus();
       updateControls();
@@ -4096,8 +4853,14 @@
     mobileElevatorUpButton.addEventListener("click", () => moveHideoutElevator(-1));
     mobileElevatorDownButton.addEventListener("click", () => moveHideoutElevator(1));
     hintButton.addEventListener("click", makePlayerHintMove);
-    botMoveButton.addEventListener("click", makeBotMove);
-    autoPlayToggle.addEventListener("change", scheduleAutoPlay);
+    botMoveButton.addEventListener("click", () => {
+      haptics.selection();
+      makeBotMove();
+    });
+    autoPlayToggle.addEventListener("change", () => {
+      haptics.selection();
+      scheduleAutoPlay();
+    });
     botModeButton.addEventListener("click", () => setGameMode("bot"));
     twoPlayerModeButton.addEventListener("click", () => setGameMode("twoPlayer"));
     botDifficultyButtons.forEach(button => {
@@ -4106,19 +4869,23 @@
     themeButtons.forEach(button => {
       button.addEventListener("click", () => setTheme(button.dataset.themeChoice));
     });
+    languageButtons.forEach(button => {
+      button.addEventListener("click", () => setLanguage(button.dataset.languageChoice));
+    });
     sizeButtons.forEach(button => {
       button.addEventListener("click", () => setBoardSize(Number(button.dataset.sizeChoice)));
     });
     mobileTabButtons.forEach(button => {
       button.addEventListener("click", () => setMobileTab(button.dataset.mobileTab));
     });
+    cubeResetButton.addEventListener("click", resetCubeRotation);
     cubeViewer.addEventListener("pointerdown", startCubeDrag);
     cubeViewer.addEventListener("pointermove", moveCubeDrag);
     cubeViewer.addEventListener("pointerup", endCubeDrag);
     cubeViewer.addEventListener("pointercancel", endCubeDrag);
 
     setTheme(currentTheme);
-    setMobileTab(mobileTab);
+    setMobileTab(mobileTab, false);
     startNewGame();
 
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
